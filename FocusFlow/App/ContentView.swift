@@ -2,6 +2,7 @@ import SwiftUI
 
 struct ContentView: View {
     @EnvironmentObject private var vm: PomodoroViewModel
+    @Environment(\.openSettings) private var openSettings
 
     var body: some View {
         ZStack {
@@ -14,10 +15,21 @@ struct ContentView: View {
 
             ScrollView {
                 VStack(spacing: 20) {
-                    Text(vm.phase.title)
-                        .font(.title2)
-                        .fontWeight(.semibold)
-                        .foregroundStyle(.primary)
+                    HStack {
+                        Text(vm.phase.title)
+                            .font(.title2)
+                            .fontWeight(.semibold)
+                            .foregroundStyle(.primary)
+
+                        Spacer()
+
+                        Button {
+                            openSettings()
+                        } label: {
+                            Label("Settings", systemImage: "gearshape")
+                        }
+                        .buttonStyle(.bordered)
+                    }
 
                     timerCard
 
