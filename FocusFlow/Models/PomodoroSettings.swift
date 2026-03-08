@@ -22,6 +22,7 @@ struct PomodoroSettings: Codable {
 
     var enableRaycast: Bool = true
     var enableDND: Bool = true
+    var useOnlyMacDND: Bool = true
 
     var selectedProfile: FocusProfile = .deepWork
     var categoriesDeepWork: String = "social,news,gaming"

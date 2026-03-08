@@ -18,6 +18,7 @@ struct SettingsView: View {
 
             Section("Raycast Focus") {
                 Toggle("Enable", isOn: $vm.settings.enableRaycast)
+                Toggle("Use only macOS DND (skip Raycast start/complete)", isOn: $vm.settings.useOnlyMacDND)
 
                 Picker("Default profile", selection: $vm.settings.selectedProfile) {
                     ForEach(FocusProfile.allCases) { profile in

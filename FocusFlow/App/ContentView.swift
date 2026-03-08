@@ -116,6 +116,7 @@ struct ContentView: View {
 
                 VStack(alignment: .leading, spacing: 8) {
                     Toggle("Enable Raycast Focus integration", isOn: $vm.settings.enableRaycast)
+                    Toggle("Use only macOS DND", isOn: $vm.settings.useOnlyMacDND)
                     Toggle("Enable Do Not Disturb integration", isOn: $vm.settings.enableDND)
                     Toggle("Auto-start break after focus", isOn: $vm.settings.autoStartBreak)
                     Toggle("Auto-start next focus after break", isOn: $vm.settings.autoStartFocus)

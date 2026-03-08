@@ -57,7 +57,7 @@ final class PomodoroViewModel: ObservableObject {
             remainingSeconds = currentPhaseDuration
         }
 
-        if settings.enableRaycast, phase == .focus {
+        if settings.enableRaycast, !settings.useOnlyMacDND, phase == .focus {
             raycast.start(
                 goal: "\(settings.selectedProfile.title) Session",
                 durationSeconds: remainingSeconds,
@@ -87,7 +87,7 @@ final class PomodoroViewModel: ObservableObject {
         pause()
         remainingSeconds = currentPhaseDuration
 
-        if settings.enableRaycast {
+        if settings.enableRaycast, !settings.useOnlyMacDND {
             raycast.complete()
         }
         if settings.enableDND {
@@ -108,7 +108,7 @@ final class PomodoroViewModel: ObservableObject {
     private func phaseCompleted() {
         pause()
 
-        if settings.enableRaycast, phase == .focus {
+        if settings.enableRaycast, !settings.useOnlyMacDND, phase == .focus {
             raycast.complete()
         }
         if settings.enableDND {
