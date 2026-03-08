@@ -1,0 +1,119 @@
+import Foundation
+
+@MainActor
+final class PomodoroViewModel: ObservableObject {
+    @Published var settings = PomodoroSettings()
+    @Published var phase: PomodoroPhase = .focus
+    @Published var isRunning = false
+    @Published var remainingSeconds: Int
+
+    private var timer: Timer?
+    private let raycast: RaycastFocusControlling
+    private let dnd: DNDControlling
+
+    init(raycast: RaycastFocusControlling = RaycastFocusService(), dnd: DNDControlling = DoNotDisturbService()) {
+        self.raycast = raycast
+        self.dnd = dnd
+        self.remainingSeconds = 25 * 60
+    }
+
+    var currentPhaseDuration: Int {
+        switch phase {
+        case .focus: return settings.focusMinutes * 60
+        case .shortBreak: return settings.shortBreakMinutes * 60
+        }
+    }
+
+    var timeString: String {
+        let minutes = remainingSeconds / 60
+        let seconds = remainingSeconds % 60
+        return String(format: "%02d:%02d", minutes, seconds)
+    }
+
+    func toggleStartPause() {
+        if isRunning {
+            pause()
+        } else {
+            start()
+        }
+    }
+
+    func start() {
+        if remainingSeconds <= 0 {
+            remainingSeconds = currentPhaseDuration
+        }
+
+        if settings.enableRaycast, phase == .focus {
+            raycast.start(
+                goal: "Pomodoro Focus",
+                durationSeconds: remainingSeconds,
+                categories: settings.raycastBlockCategories,
+                mode: "block"
+            )
+        }
+
+        if settings.enableDND {
+            dnd.enable(shortcutName: settings.dndOnShortcutName)
+        }
+
+        isRunning = true
+        timer?.invalidate()
+        timer = Timer.scheduledTimer(withTimeInterval: 1, repeats: true) { [weak self] _ in
+            self?.tick()
+        }
+    }
+
+    func pause() {
+        isRunning = false
+        timer?.invalidate()
+        timer = nil
+    }
+
+    func stop() {
+        pause()
+        remainingSeconds = currentPhaseDuration
+
+        if settings.enableRaycast {
+            raycast.complete()
+        }
+        if settings.enableDND {
+            dnd.disable(shortcutName: settings.dndOffShortcutName)
+        }
+    }
+
+    private func tick() {
+        guard isRunning else { return }
+        if remainingSeconds > 0 {
+            remainingSeconds -= 1
+            return
+        }
+
+        phaseCompleted()
+    }
+
+    private func phaseCompleted() {
+        pause()
+
+        if settings.enableRaycast, phase == .focus {
+            raycast.complete()
+        }
+        if settings.enableDND {
+            dnd.disable(shortcutName: settings.dndOffShortcutName)
+        }
+
+        switch phase {
+        case .focus:
+            phase = .shortBreak
+            remainingSeconds = currentPhaseDuration
+            if settings.autoStartBreak {
+                start()
+            }
+        case .shortBreak:
+            phase = .focus
+            remainingSeconds = currentPhaseDuration
+            if settings.autoStartFocus {
+                start()
+            }
+        }
+    }
+}

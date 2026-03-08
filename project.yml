@@ -1,0 +1,27 @@
+name: FocusFlow
+options:
+  minimumXcodeGenVersion: 2.38.0
+configs:
+  Debug: debug
+  Release: release
+settings:
+  base:
+    PRODUCT_BUNDLE_IDENTIFIER: com.chere3.focusflow
+    SWIFT_VERSION: 5.10
+    MACOSX_DEPLOYMENT_TARGET: 14.0
+targets:
+  FocusFlow:
+    type: application
+    platform: macOS
+    sources:
+      - path: FocusFlow
+    resources:
+      - path: FocusFlow/Resources
+    settings:
+      base:
+        INFOPLIST_FILE: FocusFlow/Resources/Info.plist
+        PRODUCT_NAME: FocusFlow
+        CODE_SIGN_STYLE: Automatic
+        ENABLE_HARDENED_RUNTIME: YES
+        CURRENT_PROJECT_VERSION: 1
+        MARKETING_VERSION: 0.1.0
