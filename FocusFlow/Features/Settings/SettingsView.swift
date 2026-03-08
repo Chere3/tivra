@@ -1,3 +1,4 @@
+import AppKit
 import SwiftUI
 
 struct SettingsView: View {
@@ -6,6 +7,7 @@ struct SettingsView: View {
     @State private var newDeepWorkCategory = ""
     @State private var newCodingCategory = ""
     @State private var newStudyCategory = ""
+    @State private var lastTestURL = ""
 
     var body: some View {
         Form {
@@ -40,6 +42,34 @@ struct SettingsView: View {
                     categories: bindingForCategoriesString(\ .categoriesStudy),
                     newCategoryText: $newStudyCategory
                 )
+
+                HStack(spacing: 10) {
+                    Button("Test Raycast Start") {
+                        let categories = vm.selectedProfileCategories
+                        let goal = "Test \(vm.settings.selectedProfile.title)"
+                        let duration = vm.settings.focusMinutes * 60
+                        let encodedGoal = goal.addingPercentEncoding(withAllowedCharacters: .urlQueryAllowed) ?? goal
+                        let urlString = "raycast://focus/start?goal=\(encodedGoal)&categories=\(categories)&duration=\(duration)&mode=block"
+                        lastTestURL = urlString
+                        if let url = URL(string: urlString) {
+                            NSWorkspace.shared.open(url)
+                        }
+                    }
+
+                    Button("Test Raycast Complete") {
+                        lastTestURL = "raycast://focus/complete"
+                        if let url = URL(string: lastTestURL) {
+                            NSWorkspace.shared.open(url)
+                        }
+                    }
+                }
+
+                if !lastTestURL.isEmpty {
+                    Text("Last test URL: \(lastTestURL)")
+                        .font(.caption)
+                        .foregroundStyle(.secondary)
+                        .textSelection(.enabled)
+                }
 
                 Text("Tip: categories must exist in Raycast Focus (e.g. social, news, gaming).")
                     .font(.caption)
