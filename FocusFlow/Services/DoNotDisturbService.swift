@@ -21,17 +21,17 @@ struct DoNotDisturbService: DNDControlling {
     private func runRaycastDeeplink(_ deeplink: String?) -> Bool {
         guard let deeplink, !deeplink.isEmpty else { return false }
 
-        // Use `open -g` so Raycast handles the deeplink in background without stealing focus.
-        let task = Process()
-        task.executableURL = URL(fileURLWithPath: "/usr/bin/open")
-        task.arguments = ["-g", deeplink]
+        guard let url = URL(string: deeplink) else { return false }
 
-        do {
-            try task.run()
-            return true
-        } catch {
-            return false
-        }
+        let config = NSWorkspace.OpenConfiguration()
+        config.activates = false
+        NSWorkspace.shared.open(
+            [url],
+            withApplicationAt: URL(fileURLWithPath: "/Applications/Raycast.app"),
+            configuration: config,
+            completionHandler: nil
+        )
+        return true
     }
 
     private func runShortcut(named name: String) {

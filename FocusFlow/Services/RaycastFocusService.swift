@@ -17,12 +17,23 @@ struct RaycastFocusService: RaycastFocusControlling {
         ]
 
         if let url = components?.url {
-            NSWorkspace.shared.open(url)
+            openInBackground(url)
         }
     }
 
     func complete() {
         guard let url = URL(string: "raycast://focus/complete") else { return }
-        NSWorkspace.shared.open(url)
+        openInBackground(url)
+    }
+
+    private func openInBackground(_ url: URL) {
+        let config = NSWorkspace.OpenConfiguration()
+        config.activates = false
+        NSWorkspace.shared.open(
+            [url],
+            withApplicationAt: URL(fileURLWithPath: "/Applications/Raycast.app"),
+            configuration: config,
+            completionHandler: nil
+        )
     }
 }
