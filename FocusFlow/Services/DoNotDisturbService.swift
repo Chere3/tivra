@@ -20,8 +20,9 @@ struct DoNotDisturbService: DNDControlling {
     @discardableResult
     private func runRaycastDeeplink(_ deeplink: String?) -> Bool {
         guard let deeplink, !deeplink.isEmpty else { return false }
-
         guard let url = URL(string: deeplink) else { return false }
+
+        let previousFrontApp = NSWorkspace.shared.frontmostApplication
 
         let config = NSWorkspace.OpenConfiguration()
         config.activates = false
@@ -31,6 +32,11 @@ struct DoNotDisturbService: DNDControlling {
             configuration: config,
             completionHandler: nil
         )
+
+        guard let previousFrontApp else { return true }
+        DispatchQueue.main.asyncAfter(deadline: .now() + 0.2) {
+            previousFrontApp.activate(options: [])
+        }
         return true
     }
 

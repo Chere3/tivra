@@ -27,6 +27,8 @@ struct RaycastFocusService: RaycastFocusControlling {
     }
 
     private func openInBackground(_ url: URL) {
+        let previousFrontApp = NSWorkspace.shared.frontmostApplication
+
         let config = NSWorkspace.OpenConfiguration()
         config.activates = false
         NSWorkspace.shared.open(
@@ -35,5 +37,11 @@ struct RaycastFocusService: RaycastFocusControlling {
             configuration: config,
             completionHandler: nil
         )
+
+        // Raycast may still surface itself briefly; restore previous app focus.
+        guard let previousFrontApp else { return }
+        DispatchQueue.main.asyncAfter(deadline: .now() + 0.2) {
+            previousFrontApp.activate(options: [])
+        }
     }
 }
