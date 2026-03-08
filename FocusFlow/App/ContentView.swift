@@ -4,16 +4,64 @@ struct ContentView: View {
     @EnvironmentObject private var vm: PomodoroViewModel
 
     var body: some View {
-        VStack(spacing: 20) {
-            Text(vm.phase.title)
-                .font(.title)
-                .fontWeight(.semibold)
+        ZStack {
+            LinearGradient(
+                colors: [Color.accentColor.opacity(0.12), Color(NSColor.windowBackgroundColor)],
+                startPoint: .topLeading,
+                endPoint: .bottomTrailing
+            )
+            .ignoresSafeArea()
 
-            Text(vm.timeString)
-                .font(.system(size: 64, weight: .bold, design: .rounded))
-                .monospacedDigit()
+            VStack(spacing: 20) {
+                Text(vm.phase.title)
+                    .font(.title2)
+                    .fontWeight(.semibold)
+                    .foregroundStyle(.primary)
 
-            HStack(spacing: 12) {
+                timerCard
+
+                profileCard
+
+                controlsCard
+
+                Spacer(minLength: 8)
+            }
+            .padding(24)
+        }
+    }
+
+    private var timerCard: some View {
+        card {
+            VStack(spacing: 14) {
+                ZStack {
+                    Circle()
+                        .stroke(Color.secondary.opacity(0.2), lineWidth: 12)
+
+                    Circle()
+                        .trim(from: 0, to: vm.progress)
+                        .stroke(
+                            AngularGradient(colors: [.blue, .purple, .pink], center: .center),
+                            style: StrokeStyle(lineWidth: 12, lineCap: .round)
+                        )
+                        .rotationEffect(.degrees(-90))
+                        .animation(.easeInOut(duration: 0.25), value: vm.progress)
+
+                    Text(vm.timeString)
+                        .font(.system(size: 56, weight: .bold, design: .rounded))
+                        .monospacedDigit()
+                }
+                .frame(width: 230, height: 230)
+            }
+            .frame(maxWidth: .infinity)
+        }
+    }
+
+    private var profileCard: some View {
+        card {
+            VStack(alignment: .leading, spacing: 12) {
+                Text("Focus Profile")
+                    .font(.headline)
+
                 Picker("Profile", selection: $vm.settings.selectedProfile) {
                     ForEach(FocusProfile.allCases) { profile in
                         Text(profile.title).tag(profile)
@@ -21,35 +69,56 @@ struct ContentView: View {
                 }
                 .pickerStyle(.segmented)
                 .disabled(vm.isRunning)
+
+                Text("Raycast categories: \(vm.selectedProfileCategories)")
+                    .font(.caption)
+                    .foregroundStyle(.secondary)
+                    .textSelection(.enabled)
             }
-
-            HStack(spacing: 12) {
-                Button(vm.isRunning ? "Pause" : "Start") {
-                    vm.toggleStartPause()
-                }
-                .keyboardShortcut(.space, modifiers: [])
-
-                Button("Stop") {
-                    vm.stop()
-                }
-                .disabled(!vm.isRunning && vm.remainingSeconds == vm.currentPhaseDuration)
-            }
-
-            Text("Raycast categories: \(vm.selectedProfileCategories)")
-                .font(.caption)
-                .foregroundStyle(.secondary)
-
-            VStack(alignment: .leading, spacing: 8) {
-                Toggle("Enable Raycast Focus integration", isOn: $vm.settings.enableRaycast)
-                Toggle("Enable Do Not Disturb integration", isOn: $vm.settings.enableDND)
-                Toggle("Auto-start break after focus", isOn: $vm.settings.autoStartBreak)
-                Toggle("Auto-start next focus after break", isOn: $vm.settings.autoStartFocus)
-            }
-            .toggleStyle(.switch)
-            .padding(.top, 8)
-
-            Spacer()
         }
-        .padding(24)
+    }
+
+    private var controlsCard: some View {
+        card {
+            VStack(alignment: .leading, spacing: 12) {
+                HStack(spacing: 10) {
+                    Button(vm.isRunning ? "Pause" : "Start") {
+                        vm.toggleStartPause()
+                    }
+                    .keyboardShortcut(.space, modifiers: [])
+                    .buttonStyle(.borderedProminent)
+                    .controlSize(.large)
+
+                    Button("Stop") {
+                        vm.stop()
+                    }
+                    .buttonStyle(.bordered)
+                    .controlSize(.large)
+                    .disabled(!vm.isRunning && vm.remainingSeconds == vm.currentPhaseDuration)
+                }
+
+                Divider()
+
+                VStack(alignment: .leading, spacing: 8) {
+                    Toggle("Enable Raycast Focus integration", isOn: $vm.settings.enableRaycast)
+                    Toggle("Enable Do Not Disturb integration", isOn: $vm.settings.enableDND)
+                    Toggle("Auto-start break after focus", isOn: $vm.settings.autoStartBreak)
+                    Toggle("Auto-start next focus after break", isOn: $vm.settings.autoStartFocus)
+                }
+                .toggleStyle(.switch)
+            }
+        }
+    }
+
+    private func card<Content: View>(@ViewBuilder _ content: () -> Content) -> some View {
+        content()
+            .padding(16)
+            .frame(maxWidth: .infinity)
+            .background(.ultraThinMaterial)
+            .clipShape(RoundedRectangle(cornerRadius: 16, style: .continuous))
+            .overlay(
+                RoundedRectangle(cornerRadius: 16, style: .continuous)
+                    .stroke(Color.white.opacity(0.15), lineWidth: 1)
+            )
     }
 }

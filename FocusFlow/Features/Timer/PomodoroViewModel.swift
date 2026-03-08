@@ -30,6 +30,12 @@ final class PomodoroViewModel: ObservableObject {
         return String(format: "%02d:%02d", minutes, seconds)
     }
 
+    var progress: Double {
+        let total = max(currentPhaseDuration, 1)
+        let completed = max(total - remainingSeconds, 0)
+        return min(max(Double(completed) / Double(total), 0), 1)
+    }
+
     func toggleStartPause() {
         if isRunning {
             pause()
