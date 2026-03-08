@@ -12,21 +12,24 @@ struct ContentView: View {
             )
             .ignoresSafeArea()
 
-            VStack(spacing: 20) {
-                Text(vm.phase.title)
-                    .font(.title2)
-                    .fontWeight(.semibold)
-                    .foregroundStyle(.primary)
+            ScrollView {
+                VStack(spacing: 20) {
+                    Text(vm.phase.title)
+                        .font(.title2)
+                        .fontWeight(.semibold)
+                        .foregroundStyle(.primary)
 
-                timerCard
+                    timerCard
 
-                profileCard
+                    profileCard
 
-                controlsCard
-
-                Spacer(minLength: 8)
+                    controlsCard
+                }
+                .padding(24)
+                .frame(maxWidth: 760)
+                .frame(maxWidth: .infinity)
             }
-            .padding(24)
+            .scrollIndicators(.automatic)
         }
     }
 
