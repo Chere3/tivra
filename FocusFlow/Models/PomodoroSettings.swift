@@ -11,6 +11,10 @@ struct PomodoroSettings: Codable {
     var dndOnShortcutName: String = "Focus On"
     var dndOffShortcutName: String = "Focus Off"
 
+    // If set, these Raycast deeplinks are used instead of Shortcuts.
+    var dndOnDeeplink: String = "raycast://extensions/yakitrak/do-not-disturb/toggle"
+    var dndOffDeeplink: String = "raycast://extensions/yakitrak/do-not-disturb/toggle"
+
     var autoStartBreak: Bool = true
     var autoStartFocus: Bool = false
 }

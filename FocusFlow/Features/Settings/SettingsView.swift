@@ -19,13 +19,20 @@ struct SettingsView: View {
                     .foregroundStyle(.secondary)
             }
 
-            Section("Do Not Disturb via Shortcuts") {
+            Section("Do Not Disturb") {
                 Toggle("Enable", isOn: $vm.settings.enableDND)
-                TextField("Shortcut name (ON)", text: $vm.settings.dndOnShortcutName)
+
+                TextField("Raycast deeplink (ON)", text: $vm.settings.dndOnDeeplink)
                     .textFieldStyle(.roundedBorder)
-                TextField("Shortcut name (OFF)", text: $vm.settings.dndOffShortcutName)
+                TextField("Raycast deeplink (OFF)", text: $vm.settings.dndOffDeeplink)
                     .textFieldStyle(.roundedBorder)
-                Text("Create these shortcuts in Apple's Shortcuts app.")
+
+                TextField("Fallback shortcut name (ON)", text: $vm.settings.dndOnShortcutName)
+                    .textFieldStyle(.roundedBorder)
+                TextField("Fallback shortcut name (OFF)", text: $vm.settings.dndOffShortcutName)
+                    .textFieldStyle(.roundedBorder)
+
+                Text("If deeplinks are set, app uses Raycast. Otherwise it falls back to Apple Shortcuts.")
                     .font(.caption)
                     .foregroundStyle(.secondary)
             }

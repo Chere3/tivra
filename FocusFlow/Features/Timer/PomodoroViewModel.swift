@@ -53,7 +53,7 @@ final class PomodoroViewModel: ObservableObject {
         }
 
         if settings.enableDND {
-            dnd.enable(shortcutName: settings.dndOnShortcutName)
+            dnd.enable(shortcutName: settings.dndOnShortcutName, deeplink: settings.dndOnDeeplink)
         }
 
         isRunning = true
@@ -77,7 +77,7 @@ final class PomodoroViewModel: ObservableObject {
             raycast.complete()
         }
         if settings.enableDND {
-            dnd.disable(shortcutName: settings.dndOffShortcutName)
+            dnd.disable(shortcutName: settings.dndOffShortcutName, deeplink: settings.dndOffDeeplink)
         }
     }
 
@@ -98,7 +98,7 @@ final class PomodoroViewModel: ObservableObject {
             raycast.complete()
         }
         if settings.enableDND {
-            dnd.disable(shortcutName: settings.dndOffShortcutName)
+            dnd.disable(shortcutName: settings.dndOffShortcutName, deeplink: settings.dndOffDeeplink)
         }
 
         switch phase {

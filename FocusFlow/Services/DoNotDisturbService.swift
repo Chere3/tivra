@@ -2,17 +2,26 @@ import AppKit
 import Foundation
 
 protocol DNDControlling {
-    func enable(shortcutName: String)
-    func disable(shortcutName: String)
+    func enable(shortcutName: String, deeplink: String?)
+    func disable(shortcutName: String, deeplink: String?)
 }
 
 struct DoNotDisturbService: DNDControlling {
-    func enable(shortcutName: String) {
+    func enable(shortcutName: String, deeplink: String?) {
+        if runRaycastDeeplink(deeplink) { return }
         runShortcut(named: shortcutName)
     }
 
-    func disable(shortcutName: String) {
+    func disable(shortcutName: String, deeplink: String?) {
+        if runRaycastDeeplink(deeplink) { return }
         runShortcut(named: shortcutName)
+    }
+
+    @discardableResult
+    private func runRaycastDeeplink(_ deeplink: String?) -> Bool {
+        guard let deeplink, !deeplink.isEmpty, let url = URL(string: deeplink) else { return false }
+        NSWorkspace.shared.open(url)
+        return true
     }
 
     private func runShortcut(named name: String) {
