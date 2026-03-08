@@ -12,9 +12,21 @@ struct SettingsView: View {
 
             Section("Raycast Focus") {
                 Toggle("Enable", isOn: $vm.settings.enableRaycast)
-                TextField("Categories (comma-separated)", text: $vm.settings.raycastBlockCategories)
+
+                Picker("Default profile", selection: $vm.settings.selectedProfile) {
+                    ForEach(FocusProfile.allCases) { profile in
+                        Text(profile.title).tag(profile)
+                    }
+                }
+
+                TextField("Deep Work categories", text: $vm.settings.categoriesDeepWork)
                     .textFieldStyle(.roundedBorder)
-                Text("Example: social,gaming,news")
+                TextField("Coding categories", text: $vm.settings.categoriesCoding)
+                    .textFieldStyle(.roundedBorder)
+                TextField("Study categories", text: $vm.settings.categoriesStudy)
+                    .textFieldStyle(.roundedBorder)
+
+                Text("Comma-separated category keys from Raycast Focus. Example: social,gaming,news")
                     .font(.caption)
                     .foregroundStyle(.secondary)
             }

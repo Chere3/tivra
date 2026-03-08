@@ -14,6 +14,16 @@ struct ContentView: View {
                 .monospacedDigit()
 
             HStack(spacing: 12) {
+                Picker("Profile", selection: $vm.settings.selectedProfile) {
+                    ForEach(FocusProfile.allCases) { profile in
+                        Text(profile.title).tag(profile)
+                    }
+                }
+                .pickerStyle(.segmented)
+                .disabled(vm.isRunning)
+            }
+
+            HStack(spacing: 12) {
                 Button(vm.isRunning ? "Pause" : "Start") {
                     vm.toggleStartPause()
                 }
@@ -24,6 +34,10 @@ struct ContentView: View {
                 }
                 .disabled(!vm.isRunning && vm.remainingSeconds == vm.currentPhaseDuration)
             }
+
+            Text("Raycast categories: \(vm.selectedProfileCategories)")
+                .font(.caption)
+                .foregroundStyle(.secondary)
 
             VStack(alignment: .leading, spacing: 8) {
                 Toggle("Enable Raycast Focus integration", isOn: $vm.settings.enableRaycast)

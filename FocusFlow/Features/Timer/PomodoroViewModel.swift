@@ -38,6 +38,14 @@ final class PomodoroViewModel: ObservableObject {
         }
     }
 
+    var selectedProfileCategories: String {
+        switch settings.selectedProfile {
+        case .deepWork: return settings.categoriesDeepWork
+        case .coding: return settings.categoriesCoding
+        case .study: return settings.categoriesStudy
+        }
+    }
+
     func start() {
         if remainingSeconds <= 0 {
             remainingSeconds = currentPhaseDuration
@@ -45,9 +53,9 @@ final class PomodoroViewModel: ObservableObject {
 
         if settings.enableRaycast, phase == .focus {
             raycast.start(
-                goal: "Pomodoro Focus",
+                goal: "\(settings.selectedProfile.title) Session",
                 durationSeconds: remainingSeconds,
-                categories: settings.raycastBlockCategories,
+                categories: selectedProfileCategories,
                 mode: "block"
             )
         }
