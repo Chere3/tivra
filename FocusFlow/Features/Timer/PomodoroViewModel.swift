@@ -87,9 +87,7 @@ final class PomodoroViewModel: ObservableObject {
         pause()
         remainingSeconds = currentPhaseDuration
 
-        if settings.enableRaycast {
-            raycast.complete()
-        }
+        raycast.complete()
         if settings.enableDND {
             dnd.disable(shortcutName: settings.dndOffShortcutName, deeplink: settings.dndOffDeeplink)
         }
@@ -108,7 +106,7 @@ final class PomodoroViewModel: ObservableObject {
     private func phaseCompleted() {
         pause()
 
-        if settings.enableRaycast, phase == .focus {
+        if phase == .focus {
             raycast.complete()
         }
         if settings.enableDND {
