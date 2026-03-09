@@ -5,37 +5,27 @@ struct ContentView: View {
     @Environment(\.openSettings) private var openSettings
 
     var body: some View {
-        ScrollView {
-            VStack(alignment: .leading, spacing: 20) {
-                header
-                timerSection
-                profileSection
-                controlsSection
-            }
-            .padding(20)
-            .frame(maxWidth: 720)
-            .frame(maxWidth: .infinity)
-        }
-    }
+        VStack(spacing: 18) {
+            HStack {
+                Text("FocusFlow")
+                    .font(.title3.weight(.semibold))
 
-    private var header: some View {
-        HStack {
+                Spacer()
+
+                Button {
+                    openSettings()
+                } label: {
+                    Label("Settings", systemImage: "gearshape")
+                }
+                .buttonStyle(.bordered)
+            }
+
+            Spacer(minLength: 0)
+
             Text(vm.phase.title)
-                .font(.title2.weight(.semibold))
+                .font(.headline)
+                .foregroundStyle(.secondary)
 
-            Spacer()
-
-            Button {
-                openSettings()
-            } label: {
-                Label("Settings", systemImage: "gearshape")
-            }
-            .buttonStyle(.bordered)
-        }
-    }
-
-    private var timerSection: some View {
-        VStack(spacing: 12) {
             ZStack {
                 Circle()
                     .stroke(Color.secondary.opacity(0.2), lineWidth: 10)
@@ -47,18 +37,10 @@ struct ContentView: View {
                     .animation(.easeInOut(duration: 0.25), value: vm.progress)
 
                 Text(vm.timeString)
-                    .font(.system(size: 52, weight: .bold, design: .rounded))
+                    .font(.system(size: 56, weight: .bold, design: .rounded))
                     .monospacedDigit()
             }
-            .frame(width: 220, height: 220)
-        }
-        .frame(maxWidth: .infinity)
-    }
-
-    private var profileSection: some View {
-        VStack(alignment: .leading, spacing: 10) {
-            Text("Focus Profile")
-                .font(.headline)
+            .frame(width: 240, height: 240)
 
             Picker("Profile", selection: $vm.settings.selectedProfile) {
                 ForEach(FocusProfile.allCases) { profile in
@@ -66,17 +48,9 @@ struct ContentView: View {
                 }
             }
             .pickerStyle(.segmented)
+            .frame(maxWidth: 420)
             .disabled(vm.isRunning)
 
-            Text("Raycast categories: \(vm.selectedProfileCategories)")
-                .font(.caption)
-                .foregroundStyle(.secondary)
-                .textSelection(.enabled)
-        }
-    }
-
-    private var controlsSection: some View {
-        VStack(alignment: .leading, spacing: 10) {
             HStack(spacing: 10) {
                 Button(vm.isRunning ? "Pause" : "Start") {
                     vm.toggleStartPause()
@@ -93,13 +67,14 @@ struct ContentView: View {
                 .disabled(!vm.isRunning && vm.remainingSeconds == vm.currentPhaseDuration)
             }
 
-            Divider()
+            Text("Categories: \(vm.selectedProfileCategories)")
+                .font(.caption)
+                .foregroundStyle(.secondary)
+                .lineLimit(1)
+                .textSelection(.enabled)
 
-            Toggle("Enable Raycast Focus integration", isOn: $vm.settings.enableRaycast)
-            Toggle("Use only macOS DND", isOn: $vm.settings.useOnlyMacDND)
-            Toggle("Enable Do Not Disturb integration", isOn: $vm.settings.enableDND)
-            Toggle("Auto-start break after focus", isOn: $vm.settings.autoStartBreak)
-            Toggle("Auto-start next focus after break", isOn: $vm.settings.autoStartFocus)
+            Spacer(minLength: 0)
         }
+        .padding(20)
     }
 }
