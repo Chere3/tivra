@@ -21,7 +21,7 @@ struct SettingsView: View {
                 .tabItem { Label("Integrations", systemImage: "bolt.horizontal.circle") }
         }
         .padding(FFSpacing.md)
-        .frame(width: 620, height: 500)
+        .frame(maxWidth: .infinity, maxHeight: .infinity)
     }
 
     private var generalTab: some View {
@@ -69,6 +69,10 @@ struct SettingsView: View {
                     newCategoryText: $newStudyCategory
                 )
             }
+            .padding(.horizontal, FFSpacing.xs)
+            .padding(.vertical, FFSpacing.xs)
+            .frame(maxWidth: 760)
+            .frame(maxWidth: .infinity)
         }
     }
 

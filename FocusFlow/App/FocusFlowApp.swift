@@ -29,7 +29,7 @@ struct FocusFlowApp: App {
         Settings {
             SettingsView()
                 .environmentObject(timerVM)
-                .frame(width: 520)
+                .frame(minWidth: 700, minHeight: 540)
         }
     }
 }
