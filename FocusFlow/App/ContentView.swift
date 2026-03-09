@@ -4,9 +4,44 @@ struct ContentView: View {
     @EnvironmentObject private var vm: PomodoroViewModel
     @Environment(\.openSettings) private var openSettings
 
+    private var phaseGradient: LinearGradient {
+        switch vm.phase {
+        case .focus:
+            return LinearGradient(
+                colors: [Color.red.opacity(0.30), Color.orange.opacity(0.12), Color.clear],
+                startPoint: .topLeading,
+                endPoint: .bottomTrailing
+            )
+        case .shortBreak:
+            return LinearGradient(
+                colors: [Color.blue.opacity(0.30), Color.cyan.opacity(0.12), Color.clear],
+                startPoint: .topLeading,
+                endPoint: .bottomTrailing
+            )
+        }
+    }
+
+    private var borderColor: Color {
+        switch vm.phase {
+        case .focus: return .red
+        case .shortBreak: return .blue
+        }
+    }
+
     var body: some View {
-        ScrollView {
-            VStack(spacing: 18) {
+        ZStack {
+            RoundedRectangle(cornerRadius: 14, style: .continuous)
+                .fill(Color(NSColor.windowBackgroundColor))
+
+            RoundedRectangle(cornerRadius: 14, style: .continuous)
+                .strokeBorder(phaseGradient, lineWidth: 4)
+                .blur(radius: 0.2)
+
+            RoundedRectangle(cornerRadius: 14, style: .continuous)
+                .strokeBorder(borderColor.opacity(0.18), lineWidth: 1)
+
+            ScrollView {
+                VStack(spacing: 18) {
                 HStack {
                     Text("FocusFlow")
                         .font(.title3.weight(.semibold))
@@ -76,10 +111,12 @@ struct ContentView: View {
 
                 Spacer(minLength: 0)
             }
-            .padding(20)
-            .frame(maxWidth: 720)
-            .frame(maxWidth: .infinity)
+                .padding(20)
+                .frame(maxWidth: 720)
+                .frame(maxWidth: .infinity)
+            }
+            .scrollIndicators(.automatic)
         }
-        .scrollIndicators(.automatic)
+        .padding(8)
     }
 }
