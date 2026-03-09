@@ -13,9 +13,10 @@ struct FocusFlowApp: App {
         .windowResizability(.contentSize)
 
         Window("Focus Widget", id: "widget") {
-            WidgetCompactView()
+            WidgetCompactView(isFloatingWindow: true)
                 .environmentObject(timerVM)
         }
+        .windowStyle(.hiddenTitleBar)
         .windowResizability(.contentSize)
         .defaultSize(width: 300, height: 250)
 

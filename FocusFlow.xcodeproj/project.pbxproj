@@ -11,6 +11,7 @@
 		3B27B8ED1243FE5D57981936 /* WidgetCompactView.swift in Sources */ = {isa = PBXBuildFile; fileRef = C5D396F2E4EB21D05E1F0B6C /* WidgetCompactView.swift */; };
 		50C016129971415E9AEDC32F /* DoNotDisturbService.swift in Sources */ = {isa = PBXBuildFile; fileRef = 0FCF6435AAB8034B86B7784F /* DoNotDisturbService.swift */; };
 		634FEE628AC0194F1ED9C7BA /* RaycastFocusService.swift in Sources */ = {isa = PBXBuildFile; fileRef = 794B8DC9F525BA3FE52C0715 /* RaycastFocusService.swift */; };
+		682FDF3B7109ACF27B76C63D /* FloatingWindowConfigurator.swift in Sources */ = {isa = PBXBuildFile; fileRef = 4B6B4968BDCB348E3A9B6C3E /* FloatingWindowConfigurator.swift */; };
 		869D1D39C6376A31416A5922 /* FocusFlowApp.swift in Sources */ = {isa = PBXBuildFile; fileRef = 1B22DC30E560040746CAB3D5 /* FocusFlowApp.swift */; };
 		8C7E316C4A58EA4A59E0D13A /* ContentView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 6DD3332734CF3C506136512B /* ContentView.swift */; };
 		8D74F2B637C7F4548070E279 /* SettingsView.swift in Sources */ = {isa = PBXBuildFile; fileRef = F552D7313B5EF0533A7F4F78 /* SettingsView.swift */; };
@@ -23,6 +24,7 @@
 		0FCF6435AAB8034B86B7784F /* DoNotDisturbService.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = DoNotDisturbService.swift; sourceTree = "<group>"; };
 		1B22DC30E560040746CAB3D5 /* FocusFlowApp.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = FocusFlowApp.swift; sourceTree = "<group>"; };
 		46C82C6AFF6D526B52DC390B /* Info.plist */ = {isa = PBXFileReference; lastKnownFileType = text.plist; path = Info.plist; sourceTree = "<group>"; };
+		4B6B4968BDCB348E3A9B6C3E /* FloatingWindowConfigurator.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = FloatingWindowConfigurator.swift; sourceTree = "<group>"; };
 		6DD3332734CF3C506136512B /* ContentView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ContentView.swift; sourceTree = "<group>"; };
 		6E4346939D9C974631C6AEC6 /* PomodoroViewModel.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = PomodoroViewModel.swift; sourceTree = "<group>"; };
 		794B8DC9F525BA3FE52C0715 /* RaycastFocusService.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = RaycastFocusService.swift; sourceTree = "<group>"; };
@@ -77,6 +79,7 @@
 				8550A6E6385B6752AE076C7A /* Models */,
 				9752AE97CEAA09D0A81EA667 /* Resources */,
 				5BE78BD93877675BB95FF630 /* Services */,
+				72CAD5DBA61AD848BFFA9747 /* Shared */,
 			);
 			path = FocusFlow;
 			sourceTree = "<group>";
@@ -88,6 +91,14 @@
 				794B8DC9F525BA3FE52C0715 /* RaycastFocusService.swift */,
 			);
 			path = Services;
+			sourceTree = "<group>";
+		};
+		72CAD5DBA61AD848BFFA9747 /* Shared */ = {
+			isa = PBXGroup;
+			children = (
+				4B6B4968BDCB348E3A9B6C3E /* FloatingWindowConfigurator.swift */,
+			);
+			path = Shared;
 			sourceTree = "<group>";
 		};
 		8550A6E6385B6752AE076C7A /* Models */ = {
@@ -182,6 +193,7 @@
 			files = (
 				8C7E316C4A58EA4A59E0D13A /* ContentView.swift in Sources */,
 				50C016129971415E9AEDC32F /* DoNotDisturbService.swift in Sources */,
+				682FDF3B7109ACF27B76C63D /* FloatingWindowConfigurator.swift in Sources */,
 				869D1D39C6376A31416A5922 /* FocusFlowApp.swift in Sources */,
 				AC2812989857156191EB2952 /* PomodoroPhase.swift in Sources */,
 				224AA9109F08B93E5DDBD940 /* PomodoroSettings.swift in Sources */,

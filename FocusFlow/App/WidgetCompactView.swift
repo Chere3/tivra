@@ -2,6 +2,7 @@ import SwiftUI
 
 struct WidgetCompactView: View {
     @EnvironmentObject private var vm: PomodoroViewModel
+    var isFloatingWindow = false
 
     var body: some View {
         VStack(spacing: 12) {
@@ -42,6 +43,18 @@ struct WidgetCompactView: View {
         }
         .padding(14)
         .frame(width: 280)
+        .background(.ultraThinMaterial)
+        .clipShape(RoundedRectangle(cornerRadius: 18, style: .continuous))
+        .overlay(
+            RoundedRectangle(cornerRadius: 18, style: .continuous)
+                .stroke(Color.white.opacity(0.2), lineWidth: 1)
+        )
+        .background {
+            if isFloatingWindow {
+                FloatingWindowConfigurator()
+            }
+        }
+        .padding(8)
     }
 }
 
