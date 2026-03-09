@@ -17,11 +17,13 @@
 		8D74F2B637C7F4548070E279 /* SettingsView.swift in Sources */ = {isa = PBXBuildFile; fileRef = F552D7313B5EF0533A7F4F78 /* SettingsView.swift */; };
 		AC2812989857156191EB2952 /* PomodoroPhase.swift in Sources */ = {isa = PBXBuildFile; fileRef = 84F3A7AE8CB62DC0C41BA851 /* PomodoroPhase.swift */; };
 		AD43F5E6E50699A4BA79F8B7 /* PomodoroViewModel.swift in Sources */ = {isa = PBXBuildFile; fileRef = 6E4346939D9C974631C6AEC6 /* PomodoroViewModel.swift */; };
+		BB4B48340707AE452668C117 /* AppStyle.swift in Sources */ = {isa = PBXBuildFile; fileRef = 11E0E3F369BAE34AC06B6893 /* AppStyle.swift */; };
 /* End PBXBuildFile section */
 
 /* Begin PBXFileReference section */
 		02383C456EFE795221FD0D30 /* PomodoroSettings.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = PomodoroSettings.swift; sourceTree = "<group>"; };
 		0FCF6435AAB8034B86B7784F /* DoNotDisturbService.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = DoNotDisturbService.swift; sourceTree = "<group>"; };
+		11E0E3F369BAE34AC06B6893 /* AppStyle.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AppStyle.swift; sourceTree = "<group>"; };
 		1B22DC30E560040746CAB3D5 /* FocusFlowApp.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = FocusFlowApp.swift; sourceTree = "<group>"; };
 		46C82C6AFF6D526B52DC390B /* Info.plist */ = {isa = PBXFileReference; lastKnownFileType = text.plist; path = Info.plist; sourceTree = "<group>"; };
 		4B6B4968BDCB348E3A9B6C3E /* FloatingWindowConfigurator.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = FloatingWindowConfigurator.swift; sourceTree = "<group>"; };
@@ -96,6 +98,7 @@
 		72CAD5DBA61AD848BFFA9747 /* Shared */ = {
 			isa = PBXGroup;
 			children = (
+				11E0E3F369BAE34AC06B6893 /* AppStyle.swift */,
 				4B6B4968BDCB348E3A9B6C3E /* FloatingWindowConfigurator.swift */,
 			);
 			path = Shared;
@@ -191,6 +194,7 @@
 			isa = PBXSourcesBuildPhase;
 			buildActionMask = 2147483647;
 			files = (
+				BB4B48340707AE452668C117 /* AppStyle.swift in Sources */,
 				8C7E316C4A58EA4A59E0D13A /* ContentView.swift in Sources */,
 				50C016129971415E9AEDC32F /* DoNotDisturbService.swift in Sources */,
 				682FDF3B7109ACF27B76C63D /* FloatingWindowConfigurator.swift in Sources */,

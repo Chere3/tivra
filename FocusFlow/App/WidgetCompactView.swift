@@ -5,50 +5,31 @@ struct WidgetCompactView: View {
     var isFloatingWindow = false
 
     var body: some View {
-        VStack(spacing: 12) {
-            Text(vm.phase.title)
-                .font(.headline)
-
-            ZStack {
-                Circle()
-                    .stroke(Color.secondary.opacity(0.22), lineWidth: 8)
-
-                Circle()
-                    .trim(from: 0, to: vm.progress)
-                    .stroke(
-                        AngularGradient(colors: [.blue, .purple, .pink], center: .center),
-                        style: StrokeStyle(lineWidth: 8, lineCap: .round)
-                    )
-                    .rotationEffect(.degrees(-90))
-                    .animation(.easeInOut(duration: 0.2), value: vm.progress)
-
-                Text(vm.timeString)
-                    .font(.system(size: 28, weight: .bold, design: .rounded))
-                    .monospacedDigit()
-            }
-            .frame(width: 130, height: 130)
-
-            HStack(spacing: 8) {
-                Button(vm.isRunning ? "Pause" : "Start") {
-                    vm.toggleStartPause()
+        GlassCard(padding: FFSpacing.sm) {
+            VStack(spacing: FFSpacing.sm) {
+                HStack {
+                    PhaseBadge(phase: vm.phase)
+                    Spacer()
+                    Text(vm.isRunning ? "Live" : "Idle")
+                        .font(.caption2.weight(.semibold))
+                        .foregroundStyle(vm.isRunning ? .green : .secondary)
                 }
-                .buttonStyle(.borderedProminent)
 
-                Button("Stop") {
-                    vm.stop()
+                TimerRingView(progress: vm.progress, timeString: vm.timeString, tint: vm.phase.tint, size: 120)
+
+                HStack(spacing: FFSpacing.xs) {
+                    Button(vm.isRunning ? "Pause" : "Start") { vm.toggleStartPause() }
+                        .buttonStyle(.borderedProminent)
+                        .controlSize(.small)
+
+                    Button("Stop") { vm.stop() }
+                        .buttonStyle(.bordered)
+                        .controlSize(.small)
+                        .disabled(!vm.isRunning && vm.remainingSeconds == vm.currentPhaseDuration)
                 }
-                .buttonStyle(.bordered)
-                .disabled(!vm.isRunning && vm.remainingSeconds == vm.currentPhaseDuration)
             }
         }
-        .padding(14)
         .frame(width: 280)
-        .background(.ultraThinMaterial)
-        .clipShape(RoundedRectangle(cornerRadius: 18, style: .continuous))
-        .overlay(
-            RoundedRectangle(cornerRadius: 18, style: .continuous)
-                .stroke(Color.white.opacity(0.2), lineWidth: 1)
-        )
         .background {
             if isFloatingWindow {
                 FloatingWindowConfigurator()
@@ -64,24 +45,26 @@ struct MenuBarFocusView: View {
     @Environment(\.openWindow) private var openWindow
 
     var body: some View {
-        VStack(alignment: .leading, spacing: 10) {
+        VStack(alignment: .leading, spacing: FFSpacing.sm) {
             WidgetCompactView()
                 .environmentObject(vm)
 
             Divider()
 
-            HStack {
+            HStack(spacing: FFSpacing.xs) {
                 Button("Open App") { openWindow(id: "main") }
-                Button("Widget Window") { openWindow(id: "widget") }
+                Button("Widget") { openWindow(id: "widget") }
                 Button("Settings") { openSettings() }
             }
+            .controlSize(.small)
 
-            Button("Quit FocusFlow") {
+            Button("Quit FocusFlow", role: .destructive) {
                 NSApplication.shared.terminate(nil)
             }
+            .buttonStyle(.plain)
             .foregroundStyle(.red)
         }
-        .padding(10)
+        .padding(FFSpacing.sm)
         .frame(width: 320)
     }
 }

@@ -8,8 +8,9 @@ struct FocusFlowApp: App {
         WindowGroup("FocusFlow", id: "main") {
             ContentView()
                 .environmentObject(timerVM)
-                .frame(minWidth: 500, minHeight: 360)
+                .frame(minWidth: 560, minHeight: 460)
         }
+        .windowToolbarStyle(.unified)
         .windowResizability(.contentSize)
 
         Window("Focus Widget", id: "widget") {
