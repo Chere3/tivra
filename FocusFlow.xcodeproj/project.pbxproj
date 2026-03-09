@@ -8,6 +8,7 @@
 
 /* Begin PBXBuildFile section */
 		224AA9109F08B93E5DDBD940 /* PomodoroSettings.swift in Sources */ = {isa = PBXBuildFile; fileRef = 02383C456EFE795221FD0D30 /* PomodoroSettings.swift */; };
+		3B27B8ED1243FE5D57981936 /* WidgetCompactView.swift in Sources */ = {isa = PBXBuildFile; fileRef = C5D396F2E4EB21D05E1F0B6C /* WidgetCompactView.swift */; };
 		50C016129971415E9AEDC32F /* DoNotDisturbService.swift in Sources */ = {isa = PBXBuildFile; fileRef = 0FCF6435AAB8034B86B7784F /* DoNotDisturbService.swift */; };
 		634FEE628AC0194F1ED9C7BA /* RaycastFocusService.swift in Sources */ = {isa = PBXBuildFile; fileRef = 794B8DC9F525BA3FE52C0715 /* RaycastFocusService.swift */; };
 		869D1D39C6376A31416A5922 /* FocusFlowApp.swift in Sources */ = {isa = PBXBuildFile; fileRef = 1B22DC30E560040746CAB3D5 /* FocusFlowApp.swift */; };
@@ -27,6 +28,7 @@
 		794B8DC9F525BA3FE52C0715 /* RaycastFocusService.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = RaycastFocusService.swift; sourceTree = "<group>"; };
 		84F3A7AE8CB62DC0C41BA851 /* PomodoroPhase.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = PomodoroPhase.swift; sourceTree = "<group>"; };
 		AF2CA8D18F777F2E2A08CB53 /* FocusFlow.app */ = {isa = PBXFileReference; explicitFileType = wrapper.application; includeInIndex = 0; path = FocusFlow.app; sourceTree = BUILT_PRODUCTS_DIR; };
+		C5D396F2E4EB21D05E1F0B6C /* WidgetCompactView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = WidgetCompactView.swift; sourceTree = "<group>"; };
 		F552D7313B5EF0533A7F4F78 /* SettingsView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SettingsView.swift; sourceTree = "<group>"; };
 /* End PBXFileReference section */
 
@@ -36,6 +38,7 @@
 			children = (
 				6DD3332734CF3C506136512B /* ContentView.swift */,
 				1B22DC30E560040746CAB3D5 /* FocusFlowApp.swift */,
+				C5D396F2E4EB21D05E1F0B6C /* WidgetCompactView.swift */,
 			);
 			path = App;
 			sourceTree = "<group>";
@@ -185,6 +188,7 @@
 				AD43F5E6E50699A4BA79F8B7 /* PomodoroViewModel.swift in Sources */,
 				634FEE628AC0194F1ED9C7BA /* RaycastFocusService.swift in Sources */,
 				8D74F2B637C7F4548070E279 /* SettingsView.swift in Sources */,
+				3B27B8ED1243FE5D57981936 /* WidgetCompactView.swift in Sources */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
