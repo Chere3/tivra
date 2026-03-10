@@ -18,3 +18,9 @@ xcuserdata/
 
 # macOS
 .DS_Store
+
+# Node / monorepo
+node_modules/
+.turbo/
+dist/
+*.tsbuildinfo
