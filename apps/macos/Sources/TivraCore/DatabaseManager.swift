@@ -24,6 +24,12 @@ public final class DatabaseManager {
         )
 
         let dbURL = tivraDir.appendingPathComponent("tivra.db")
+        let encryptionConfiguration = DatabaseEncryptionSettings.current()
+        let databaseKey = try? encryptionConfiguration.keyProvider?()
+        Self.logEncryptionConfiguration(
+            encryptionConfiguration,
+            hasKey: databaseKey != nil
+        )
         dbPool = try! DatabasePool(path: dbURL.path)
 
         try! migrate()
@@ -153,5 +159,34 @@ public final class DatabaseManager {
             ]
         )
         return sessions
+    }
+
+    private static func logEncryptionConfiguration(
+        _ configuration: DatabaseEncryptionConfiguration,
+        hasKey: Bool
+    ) {
+        let action: String
+        let level: TivraDebugLogLevel
+
+        switch configuration.mode {
+        case .disabled:
+            action = "encryption_disabled"
+            level = .debug
+        case .prepared:
+            action = "encryption_prepared"
+            level = .info
+        case .sqlCipher:
+            action = "sqlcipher_requested_but_not_enabled"
+            level = .error
+        }
+
+        TivraDebugLogger.log(
+            .storage,
+            level: level,
+            payload: [
+                "action": action,
+                "has_key": hasKey
+            ]
+        )
     }
 }

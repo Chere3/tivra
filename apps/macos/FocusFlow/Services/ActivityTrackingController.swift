@@ -1,6 +1,7 @@
 import Foundation
 import Network
 import OSLog
+import Security
 import TivraCore
 
 @MainActor
@@ -64,14 +65,26 @@ private final class ActivityEventRecorder {
 
 private final class LocalhostFallbackReceiver {
     private let databaseManager: DatabaseManager
+    private let secretStore: AppKeychainSecretStore
     private let queue = DispatchQueue(label: "com.chere3.focusflow.local-event-receiver", qos: .utility)
     private let hostString = "127.0.0.1"
     private let host = NWEndpoint.Host("127.0.0.1")
     private let port = NWEndpoint.Port(rawValue: 4242)!
+    private let nonceCache = InMemoryLocalhostNonceCache(ttl: 120)
+    private let authConfiguration = LocalhostRequestAuthenticationConfiguration(timestampTolerance: 60)
+    private let bootstrapLifetime: TimeInterval = 60
+    private let bootstrapEnabled: Bool
+    private let bootstrapDeadline: Date?
+    private var bootstrapServed = false
     private var listener: NWListener?
 
-    init(databaseManager: DatabaseManager) {
+    init(databaseManager: DatabaseManager, secretStore: AppKeychainSecretStore = .shared) {
         self.databaseManager = databaseManager
+        self.secretStore = secretStore
+        self.bootstrapEnabled = ProcessInfo.processInfo.flagEnabled("TIVRA_ENABLE_LOCALHOST_BOOTSTRAP")
+        self.bootstrapDeadline = bootstrapEnabled
+            ? Date().addingTimeInterval(bootstrapLifetime)
+            : nil
     }
 
     func start() {
@@ -186,7 +199,23 @@ private final class LocalhostFallbackReceiver {
             ]
         )
 
+        if request.method.uppercased() == "GET", request.path == "/auth/bootstrap" {
+            processBootstrap(request, on: connection)
+            return
+        }
+
         do {
+            let localhostSecret = try secretStore.localhostSigningSecret()
+            try LocalhostRequestAuthenticator.authenticate(
+                method: request.method,
+                path: request.path,
+                headers: request.headers,
+                body: request.body,
+                secret: localhostSecret,
+                nonceCache: nonceCache,
+                configuration: authConfiguration
+            )
+
             var event = try TivraEventReceiver.decodeRequest(
                 method: request.method,
                 path: request.path,
@@ -227,6 +256,20 @@ private final class LocalhostFallbackReceiver {
             }
 
             respond(on: connection, status: .ok, body: #"{"ok":true}"#)
+        } catch let error as LocalhostRequestAuthenticationError {
+            let status = httpStatus(for: error)
+            TivraDebugLogger.log(
+                .eventReceiver,
+                level: .error,
+                payload: [
+                    "action": "request_rejected",
+                    "error": error.localizedDescription,
+                    "http_status": status.code,
+                    "method": request.method,
+                    "path": request.path
+                ]
+            )
+            respond(on: connection, status: status, body: errorBody(for: error))
         } catch {
             TivraDebugLogger.log(
                 .eventReceiver,
@@ -242,6 +285,41 @@ private final class LocalhostFallbackReceiver {
         }
     }
 
+    private func processBootstrap(_ request: HTTPRequest, on connection: NWConnection) {
+        guard request.method.uppercased() == "GET" else {
+            respond(on: connection, status: .badRequest, body: #"{"ok":false,"error":"bad_request"}"#)
+            return
+        }
+
+        guard bootstrapEnabled else {
+            respond(on: connection, status: .forbidden, body: #"{"ok":false,"error":"bootstrap_disabled"}"#)
+            return
+        }
+
+        guard bootstrapServed == false else {
+            respond(on: connection, status: .forbidden, body: #"{"ok":false,"error":"bootstrap_unavailable"}"#)
+            return
+        }
+
+        if let bootstrapDeadline, Date() > bootstrapDeadline {
+            respond(on: connection, status: .forbidden, body: #"{"ok":false,"error":"bootstrap_expired"}"#)
+            return
+        }
+
+        do {
+            let secret = try secretStore.localhostSigningSecret()
+            let expiresAt = Int((bootstrapDeadline ?? Date()).timeIntervalSince1970)
+            bootstrapServed = true
+            respond(
+                on: connection,
+                status: .ok,
+                body: #"{"ok":true,"secret":"\#(secret)","expiresAt":\#(expiresAt)}"#
+            )
+        } catch {
+            respond(on: connection, status: .internalServerError, body: #"{"ok":false,"error":"server_error"}"#)
+        }
+    }
+
     private func reject(_ connection: NWConnection, reason: String, details: String? = nil) {
         TivraDebugLogger.log(
             .eventReceiver,
@@ -252,6 +330,30 @@ private final class LocalhostFallbackReceiver {
             ]
         )
         respond(on: connection, status: .badRequest, body: #"{"ok":false,"error":"bad_request"}"#)
+    }
+
+    private func httpStatus(for error: LocalhostRequestAuthenticationError) -> HTTPStatus {
+        switch error {
+        case .missingHeader, .invalidSignature:
+            return .unauthorized
+        case .invalidTimestamp, .timestampOutOfRange, .nonceReplay:
+            return .forbidden
+        }
+    }
+
+    private func errorBody(for error: LocalhostRequestAuthenticationError) -> String {
+        let code: String
+
+        switch error {
+        case .missingHeader, .invalidSignature:
+            code = "unauthorized"
+        case .invalidTimestamp, .timestampOutOfRange:
+            code = "stale_request"
+        case .nonceReplay:
+            code = "replay_detected"
+        }
+
+        return #"{"ok":false,"error":"\#(code)"}"#
     }
 
     private func respond(on connection: NWConnection, status: HTTPStatus, body: String) {
@@ -285,6 +387,7 @@ private final class LocalhostFallbackReceiver {
 private struct HTTPRequest {
     let method: String
     let path: String
+    let headers: [String: String]
     let body: Data
 
     static func parse(from data: Data) throws -> HTTPRequest? {
@@ -318,7 +421,12 @@ private struct HTTPRequest {
         }
 
         let body = data.subdata(in: bodyStartIndex..<(bodyStartIndex + contentLength))
-        return HTTPRequest(method: String(parts[0]), path: String(parts[1]), body: body)
+        return HTTPRequest(
+            method: String(parts[0]),
+            path: String(parts[1]),
+            headers: headers,
+            body: body
+        )
     }
 
     private static func parseHeaders(_ lines: [String]) throws -> [String: String] {
@@ -347,6 +455,8 @@ private enum HTTPRequestParseError: Error {
 private enum HTTPStatus {
     case ok
     case badRequest
+    case unauthorized
+    case forbidden
     case internalServerError
 
     var code: Int {
@@ -355,6 +465,10 @@ private enum HTTPStatus {
             return 200
         case .badRequest:
             return 400
+        case .unauthorized:
+            return 401
+        case .forbidden:
+            return 403
         case .internalServerError:
             return 500
         }
@@ -366,6 +480,10 @@ private enum HTTPStatus {
             return "OK"
         case .badRequest:
             return "Bad Request"
+        case .unauthorized:
+            return "Unauthorized"
+        case .forbidden:
+            return "Forbidden"
         case .internalServerError:
             return "Internal Server Error"
         }
@@ -424,6 +542,121 @@ private extension NWListener.State {
                 "host": host,
                 "port": port
             ]
+        }
+    }
+}
+
+final class AppKeychainSecretStore {
+    static let shared = AppKeychainSecretStore()
+
+    private let service = "com.chere3.focusflow"
+    private let localhostAccount = "localhost-signing-secret"
+    private let databaseAccount = "database-encryption-key"
+
+    func localhostSigningSecret() throws -> String {
+        try value(for: localhostAccount)
+    }
+
+    func databaseEncryptionKey() throws -> String {
+        try value(for: databaseAccount)
+    }
+
+    private func value(for account: String) throws -> String {
+        if let existing = try load(account: account) {
+            return existing
+        }
+
+        let generated = try generateSecret()
+        try save(generated, account: account)
+        return generated
+    }
+
+    private func generateSecret() throws -> String {
+        var bytes = [UInt8](repeating: 0, count: 32)
+        let status = SecRandomCopyBytes(kSecRandomDefault, bytes.count, &bytes)
+        guard status == errSecSuccess else {
+            throw AppKeychainSecretStoreError.randomGenerationFailed(status)
+        }
+
+        return Data(bytes).base64EncodedString()
+    }
+
+    private func load(account: String) throws -> String? {
+        let query: [String: Any] = [
+            kSecClass as String: kSecClassGenericPassword,
+            kSecAttrService as String: service,
+            kSecAttrAccount as String: account,
+            kSecReturnData as String: true,
+            kSecMatchLimit as String: kSecMatchLimitOne
+        ]
+
+        var item: CFTypeRef?
+        let status = SecItemCopyMatching(query as CFDictionary, &item)
+
+        switch status {
+        case errSecSuccess:
+            guard
+                let data = item as? Data,
+                let value = String(data: data, encoding: .utf8)
+            else {
+                throw AppKeychainSecretStoreError.invalidStoredValue
+            }
+            return value
+        case errSecItemNotFound:
+            return nil
+        default:
+            throw AppKeychainSecretStoreError.keychainReadFailed(status)
+        }
+    }
+
+    private func save(_ value: String, account: String) throws {
+        let data = Data(value.utf8)
+        let query: [String: Any] = [
+            kSecClass as String: kSecClassGenericPassword,
+            kSecAttrService as String: service,
+            kSecAttrAccount as String: account
+        ]
+        let attributes: [String: Any] = [
+            kSecValueData as String: data
+        ]
+
+        let updateStatus = SecItemUpdate(query as CFDictionary, attributes as CFDictionary)
+        if updateStatus == errSecSuccess {
+            return
+        }
+
+        guard updateStatus == errSecItemNotFound else {
+            throw AppKeychainSecretStoreError.keychainWriteFailed(updateStatus)
+        }
+
+        var createQuery = query
+        createQuery[kSecValueData as String] = data
+
+        let createStatus = SecItemAdd(createQuery as CFDictionary, nil)
+        guard createStatus == errSecSuccess else {
+            throw AppKeychainSecretStoreError.keychainWriteFailed(createStatus)
+        }
+    }
+}
+
+enum AppKeychainSecretStoreError: Error {
+    case invalidStoredValue
+    case keychainReadFailed(OSStatus)
+    case keychainWriteFailed(OSStatus)
+    case randomGenerationFailed(OSStatus)
+}
+
+extension ProcessInfo {
+    func flagEnabled(_ name: String) -> Bool {
+        guard let rawValue = environment[name]?.trimmingCharacters(in: .whitespacesAndNewlines) else {
+            return false
+        }
+
+        switch rawValue.lowercased() {
+        case "1", "true", "yes", "on":
+            return true
+        default:
+            return false
         }
     }
 }

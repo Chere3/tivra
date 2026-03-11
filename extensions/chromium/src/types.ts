@@ -46,3 +46,7 @@ export interface BrowserState {
   windowFocused: boolean
   idleState: chrome.idle.IdleState
 }
+
+export interface PrivacyConfig {
+  minimizePayload: boolean
+}

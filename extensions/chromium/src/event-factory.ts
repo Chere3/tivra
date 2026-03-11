@@ -1,22 +1,28 @@
 import type {
   HeartbeatPayload,
+  PrivacyConfig,
   IdlePayload,
   TabPayload,
   TabSnapshot,
   TivraEvent,
 } from './types.js'
+import { DEFAULT_PRIVACY_CONFIG } from './config.js'
 
 function now(): number {
   return Date.now()
 }
 
-function sanitizeUrl(rawUrl: string): string {
+function sanitizeUrl(rawUrl: string, minimizePayload: boolean): string {
   try {
     const url = new URL(rawUrl)
     if (url.protocol !== 'http:' && url.protocol !== 'https:') {
       return rawUrl
     }
+    url.search = ''
     url.hash = ''
+    if (minimizePayload) {
+      url.pathname = '/'
+    }
     return url.toString()
   } catch {
     return rawUrl
@@ -36,7 +42,10 @@ function parseDomain(rawUrl: string): string {
   }
 }
 
-export function toTabSnapshot(tab: chrome.tabs.Tab): TabSnapshot | null {
+export function toTabSnapshot(
+  tab: chrome.tabs.Tab,
+  privacyConfig: PrivacyConfig = DEFAULT_PRIVACY_CONFIG,
+): TabSnapshot | null {
   if (typeof tab.id !== 'number' || typeof tab.windowId !== 'number' || !tab.url) {
     return null
   }
@@ -48,10 +57,10 @@ export function toTabSnapshot(tab: chrome.tabs.Tab): TabSnapshot | null {
 
   return {
     domain,
-    title: tab.title ?? '',
+    title: privacyConfig.minimizePayload ? '' : tab.title ?? '',
     tabId: String(tab.id),
     windowId: String(tab.windowId),
-    url: sanitizeUrl(tab.url),
+    url: sanitizeUrl(tab.url, privacyConfig.minimizePayload),
   }
 }
 

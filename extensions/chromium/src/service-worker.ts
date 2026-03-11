@@ -1,6 +1,10 @@
 import {
+  CONFIG_CACHE_TTL_MS,
+  DEFAULT_PRIVACY_CONFIG,
   DEFAULT_IDLE_DETECTION_SECONDS,
   HEARTBEAT_INTERVAL_MS,
+  mergePrivacyConfig,
+  readStoredTransportOverrides,
 } from './config.js'
 import {
   makeHeartbeatEvent,
@@ -9,7 +13,7 @@ import {
   toTabSnapshot,
 } from './event-factory.js'
 import { EventTransport } from './transport.js'
-import type { BrowserState, TabSnapshot } from './types.js'
+import type { BrowserState, PrivacyConfig, TabSnapshot } from './types.js'
 
 const transport = new EventTransport()
 
@@ -21,6 +25,13 @@ const state: BrowserState = {
 
 let heartbeatTimer: ReturnType<typeof setTimeout> | null = null
 let bootstrapping: Promise<void> | null = null
+let privacyConfigCache: {
+  value: PrivacyConfig
+  expiresAt: number
+} = {
+  value: DEFAULT_PRIVACY_CONFIG,
+  expiresAt: 0,
+}
 
 function logError(context: string, error: unknown): void {
   console.error(`[Tivra] ${context}`, error)
@@ -32,6 +43,19 @@ async function emit(event: ReturnType<typeof makeIdleEvent> | ReturnType<typeof 
   } catch (error) {
     logError(`transport failed for ${event.type}`, error)
   }
+}
+
+async function getPrivacyConfig(): Promise<PrivacyConfig> {
+  if (Date.now() < privacyConfigCache.expiresAt) {
+    return privacyConfigCache.value
+  }
+
+  const config = mergePrivacyConfig(await readStoredTransportOverrides())
+  privacyConfigCache = {
+    value: config,
+    expiresAt: Date.now() + CONFIG_CACHE_TTL_MS,
+  }
+  return config
 }
 
 function isTrackingAllowed(): boolean {
@@ -75,7 +99,7 @@ async function getCurrentActiveTab(windowId?: number): Promise<TabSnapshot | nul
       : { active: true, lastFocusedWindow: true },
   )
 
-  return tabs.length > 0 ? toTabSnapshot(tabs[0]) : null
+  return tabs.length > 0 ? toTabSnapshot(tabs[0], await getPrivacyConfig()) : null
 }
 
 async function activateTab(tab: TabSnapshot, forceEmit = false): Promise<void> {
@@ -152,15 +176,16 @@ async function handleTabUpdated(
     return
   }
 
-  const snapshot = toTabSnapshot(tab)
-  if (!snapshot) {
+  const privacyConfig = await getPrivacyConfig()
+  const nextSnapshot = toTabSnapshot(tab, privacyConfig)
+  if (!nextSnapshot) {
     return
   }
 
   if (state.windowFocused && state.idleState === 'active') {
-    await activateTab(snapshot)
+    await activateTab(nextSnapshot)
   } else {
-    state.activeTab = snapshot
+    state.activeTab = nextSnapshot
   }
 }
 

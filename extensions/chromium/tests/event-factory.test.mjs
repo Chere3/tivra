@@ -13,14 +13,34 @@ test('toTabSnapshot returns normalized tab metadata', () => {
     id: 42,
     windowId: 7,
     title: 'Inbox',
-    url: 'https://mail.google.com/mail/u/0/#inbox',
+    url: 'https://mail.google.com/mail/u/0/?hl=en#inbox',
   })
 
   assert.deepEqual(snapshot, {
     domain: 'mail.google.com',
-    title: 'Inbox',
+    title: '',
     tabId: '42',
     windowId: '7',
+    url: 'https://mail.google.com/',
+  })
+})
+
+test('toTabSnapshot preserves path but strips query and fragment when minimization is disabled', () => {
+  const snapshot = toTabSnapshot(
+    {
+      id: 7,
+      windowId: 4,
+      title: 'Inbox',
+      url: 'https://mail.google.com/mail/u/0/?hl=en#inbox',
+    },
+    { minimizePayload: false },
+  )
+
+  assert.deepEqual(snapshot, {
+    domain: 'mail.google.com',
+    title: 'Inbox',
+    tabId: '7',
+    windowId: '4',
     url: 'https://mail.google.com/mail/u/0/',
   })
 })
