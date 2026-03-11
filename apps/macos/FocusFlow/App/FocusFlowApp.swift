@@ -3,12 +3,16 @@ import SwiftUI
 @main
 struct FocusFlowApp: App {
     @StateObject private var timerVM = PomodoroViewModel()
+    private let activityTrackingController = ActivityTrackingController()
 
     var body: some Scene {
         WindowGroup("FocusFlow", id: "main") {
             ContentView()
                 .environmentObject(timerVM)
                 .frame(minWidth: 560, minHeight: 460)
+                .task {
+                    activityTrackingController.start()
+                }
         }
         .windowToolbarStyle(.unified)
         .windowResizability(.contentSize)

@@ -30,11 +30,11 @@ Build the best attention intelligence platform for Mac power users: cross-browse
 ## Phase 2 — macOS Watcher + Basic UI (Weeks 3–4)
 
 ### Week 3 — macOS app watcher
-- [ ] Track frontmost app (NSWorkspace)
-- [ ] Track idle / AFK (IOKit HID idle time)
-- [ ] Merge browser events + app events into unified timeline
-- [ ] Deduplicate and resolve conflicts (e.g. browser is frontmost app)
-- [ ] Session segmentation (gap > 5 min = new session)
+- [x] Track frontmost app (NSWorkspace)
+- [x] Track idle / AFK (IOKit HID idle time)
+- [x] Merge browser events + app events into unified timeline
+- [x] Deduplicate and resolve conflicts (e.g. browser is frontmost app)
+- [x] Session segmentation (gap > 5 min = new session)
 
 ### Week 4 — Timeline + Focus Sessions v1
 - [ ] Daily timeline view (app + domains, color-coded)
@@ -44,6 +44,32 @@ Build the best attention intelligence platform for Mac power users: cross-browse
 - [ ] Menu bar widget: current session status
 
 ---
+
+## Focus Sessions Pro Track (empresa-grade)
+
+### Objetivo
+Que Tivra no solo mida enfoque, sino que **ejecute sesiones de enfoque activas** estilo Raycast/RescueTime: iniciar sesión, bloquear distracciones, y aplicar reglas por perfil.
+
+### Week 5 — Focus Session Engine v2
+- [ ] Session templates: Deep Work, Admin, Study, Custom
+- [ ] Session states: `planned`, `running`, `paused`, `completed`, `aborted`
+- [ ] Quick launcher global (hotkey + menubar) para iniciar sesión en <3s
+- [ ] Reglas por sesión: allowlist/blocklist de apps y dominios
+- [ ] Persistencia local de sesiones (SQLite) + métricas básicas por sesión
+
+### Week 6 — Blocking & Enforcement (macOS)
+- [ ] Soft block: nudges + interstitial para dominios/apps distractoras
+- [ ] Hard block opcional con cooldown configurable
+- [ ] Block profiles por contexto (Work, Study, Personal)
+- [ ] Break windows y grace periods para evitar fricción excesiva
+- [ ] Auditoría local: por qué se bloqueó, cuándo, y qué regla aplicó
+
+### Week 7 — Enterprise polish (v1 product maturity)
+- [ ] UX de control center: crear/editar perfiles y sesiones
+- [ ] Modo "Do Not Disturb Focus" integrado en sesión
+- [ ] Failsafe UX: bypass temporal con motivo (logged)
+- [ ] Telemetría local de efectividad (sin cloud en v1)
+- [ ] E2E tests para flujo start → enforce → complete
 
 ## Phase 3 — Habit Intelligence (Weeks 5–6)
 

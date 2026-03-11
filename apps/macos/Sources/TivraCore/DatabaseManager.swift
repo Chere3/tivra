@@ -72,4 +72,31 @@ public final class DatabaseManager {
                 .fetchAll(db)
         }
     }
+
+    /// Fetch events in ascending timestamp order, optionally constrained to a time range.
+    public func fetchEvents(fromTs: Int64? = nil, toTs: Int64? = nil) throws -> [TivraEvent] {
+        try dbPool.read { db in
+            var request = TivraEvent.order(TivraEvent.Columns.ts.asc)
+
+            if let fromTs {
+                request = request.filter(TivraEvent.Columns.ts >= fromTs)
+            }
+
+            if let toTs {
+                request = request.filter(TivraEvent.Columns.ts <= toTs)
+            }
+
+            return try request.fetchAll(db)
+        }
+    }
+
+    public func fetchTimeline(fromTs: Int64? = nil, toTs: Int64? = nil) throws -> [TimelineEntry] {
+        let events = try fetchEvents(fromTs: fromTs, toTs: toTs)
+        return EventTimelineMerger().merge(events: events, horizonTs: toTs)
+    }
+
+    public func fetchSessions(fromTs: Int64? = nil, toTs: Int64? = nil) throws -> [TimelineSession] {
+        let timeline = try fetchTimeline(fromTs: fromTs, toTs: toTs)
+        return SessionSegmenter().segment(entries: timeline)
+    }
 }
