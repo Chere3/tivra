@@ -18,12 +18,13 @@ Build the best attention intelligence platform for Mac power users: cross-browse
 - [ ] Monorepo setup with Turborepo (build, lint, type-check)
 
 ### Week 2 — Chromium extension v1
-- [ ] Background service worker (Manifest V3)
-- [ ] Track: `tab_active`, `tab_blur`, `window_blur`, `idle_start/end`
-- [ ] Heartbeat every 10s while tab is active
-- [ ] Native Messaging bridge → macOS app
-- [ ] Fallback: localhost:4242 (for dev/non-native mode)
-- [ ] Test on Chrome, Edge, Brave, Arc
+- [x] Background service worker (Manifest V3)
+- [x] Track: `tab_active`, `tab_blur`, `window_blur`, `idle_start/end`
+- [x] Heartbeat every 10s while tab is active
+- [x] Native Messaging bridge → macOS app
+- [x] Fallback: localhost:4242 (for dev/non-native mode)
+- [ ] Manual validation on Chrome, Edge, Brave, Arc
+- [x] Compatibility notes for Chrome, Edge, Brave, Arc
 
 ---
 

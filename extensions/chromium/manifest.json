@@ -1,0 +1,23 @@
+{
+  "manifest_version": 3,
+  "name": "Tivra",
+  "version": "0.1.0",
+  "description": "Local-first browser activity tracking for Tivra.",
+  "background": {
+    "service_worker": "dist/service-worker.js",
+    "type": "module"
+  },
+  "permissions": [
+    "tabs",
+    "idle",
+    "storage",
+    "nativeMessaging"
+  ],
+  "host_permissions": [
+    "http://127.0.0.1:4242/*",
+    "http://localhost:4242/*"
+  ],
+  "action": {
+    "default_title": "Tivra"
+  }
+}
