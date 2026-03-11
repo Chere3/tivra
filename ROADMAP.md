@@ -12,9 +12,9 @@ Build the best attention intelligence platform for Mac power users: cross-browse
 
 ### Week 1 — Event schema + local storage
 - [ ] Define canonical `TivraEvent` schema in `packages/event-schema`
-- [ ] Set up SQLite database via GRDB in macOS app
-- [ ] Implement event ingestion pipeline (receive → validate → store)
-- [ ] Unit tests for event schema and storage layer
+- [x] Set up SQLite database via GRDB in macOS app
+- [x] Implement event ingestion pipeline (receive → validate → store)
+- [x] Unit tests for event schema and storage layer
 - [ ] Monorepo setup with Turborepo (build, lint, type-check)
 
 ### Week 2 — Chromium extension v1

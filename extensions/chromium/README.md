@@ -2,6 +2,8 @@
 
 Manifest V3 extension for Chrome-compatible browsers. It emits `tab_active`, `tab_blur`, `window_blur`, `idle_start`, `idle_end`, and 10s `heartbeat` events, then forwards them to the Tivra macOS receiver.
 
+The localhost fallback receiver is now built into the macOS app itself. When `FocusFlow.app` is running, it listens on `http://127.0.0.1:4242/events` and accepts extension event POSTs without any extra dev proxy.
+
 ## Build
 
 From the repo root:
@@ -64,6 +66,36 @@ To force HTTP-only dev mode:
 await chrome.storage.local.set({
   preferHttpFallback: true
 })
+```
+
+## Local fallback smoke test
+
+1. Build and launch the macOS app:
+
+```bash
+cd apps/macos
+DEVELOPER_DIR=/Applications/Xcode.app/Contents/Developer xcodebuild -project FocusFlow.xcodeproj -scheme FocusFlow -derivedDataPath /tmp/focusflow-derived build
+open /tmp/focusflow-derived/Build/Products/Debug/FocusFlow.app
+```
+
+2. Send a sample event:
+
+```bash
+curl -i \
+  -X POST http://127.0.0.1:4242/events \
+  -H 'Content-Type: application/json' \
+  -d '{
+    "type":"heartbeat",
+    "ts":1710000000123,
+    "source":"chromium",
+    "payload":{"domain":"openai.com","tabId":"tab-1","durationMs":10000}
+  }'
+```
+
+Expected response:
+
+```json
+{"ok":true}
 ```
 
 Clear overrides:

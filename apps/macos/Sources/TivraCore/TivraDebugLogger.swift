@@ -4,6 +4,7 @@ public enum TivraDebugLogCategory: String, Sendable {
     case frontmostApp = "FRONTMOST_APP"
     case idleState = "IDLE_STATE"
     case browserActivity = "BROWSER_ACTIVITY"
+    case eventReceiver = "EVENT_RECEIVER"
     case mergeDecision = "MERGE_DECISION"
     case sessionSegment = "SESSION_SEGMENT"
     case storage = "STORAGE"

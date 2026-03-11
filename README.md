@@ -58,6 +58,30 @@ TIVRA_DEBUG_LOGS=1 open .build-xcode/Build/Products/Debug/FocusFlow.app
 
 Each line is emitted as `ISO_TIMESTAMP CATEGORY LEVEL {json}` and covers frontmost app detection, idle transitions, browser merge decisions, session segmentation, and storage fetch/insert activity.
 
+## Localhost Fallback Receiver
+
+The macOS app now includes the extension fallback receiver directly. While `FocusFlow.app` is running, it binds only to `127.0.0.1:4242` and accepts `POST /events` with the Tivra event JSON shape.
+
+Smoke test:
+
+```bash
+curl -i \
+  -X POST http://127.0.0.1:4242/events \
+  -H 'Content-Type: application/json' \
+  -d '{
+    "type":"heartbeat",
+    "ts":1710000000123,
+    "source":"chromium",
+    "payload":{"domain":"openai.com","tabId":"tab-1","durationMs":10000}
+  }'
+```
+
+Expected success body:
+
+```json
+{"ok":true}
+```
+
 ## License
 
 MIT
