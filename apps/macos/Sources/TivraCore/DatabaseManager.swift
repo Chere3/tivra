@@ -61,21 +61,41 @@ public final class DatabaseManager {
         try dbPool.write { db in
             try event.insert(db)
         }
+        TivraDebugLogger.log(
+            .storage,
+            level: .debug,
+            payload: [
+                "event_id": event.id.map { Int64($0) } ?? NSNull(),
+                "event_type": event.type.rawValue,
+                "source": event.source.rawValue,
+                "ts": event.ts
+            ]
+        )
     }
 
     /// Fetch the most recent `limit` events, newest first.
     public func fetchRecent(limit: Int = 100) throws -> [TivraEvent] {
-        try dbPool.read { db in
+        let events = try dbPool.read { db in
             try TivraEvent
                 .order(TivraEvent.Columns.ts.desc)
                 .limit(limit)
                 .fetchAll(db)
         }
+        TivraDebugLogger.log(
+            .storage,
+            level: .debug,
+            payload: [
+                "fetch": "recent",
+                "limit": limit,
+                "result_count": events.count
+            ]
+        )
+        return events
     }
 
     /// Fetch events in ascending timestamp order, optionally constrained to a time range.
     public func fetchEvents(fromTs: Int64? = nil, toTs: Int64? = nil) throws -> [TivraEvent] {
-        try dbPool.read { db in
+        let events = try dbPool.read { db in
             var request = TivraEvent.order(TivraEvent.Columns.ts.asc)
 
             if let fromTs {
@@ -88,15 +108,50 @@ public final class DatabaseManager {
 
             return try request.fetchAll(db)
         }
+        TivraDebugLogger.log(
+            .storage,
+            level: .debug,
+            payload: [
+                "fetch": "events",
+                "from_ts": fromTs.map { Int64($0) } ?? NSNull(),
+                "result_count": events.count,
+                "to_ts": toTs.map { Int64($0) } ?? NSNull()
+            ]
+        )
+        return events
     }
 
     public func fetchTimeline(fromTs: Int64? = nil, toTs: Int64? = nil) throws -> [TimelineEntry] {
         let events = try fetchEvents(fromTs: fromTs, toTs: toTs)
-        return EventTimelineMerger().merge(events: events, horizonTs: toTs)
+        let timeline = EventTimelineMerger().merge(events: events, horizonTs: toTs)
+        TivraDebugLogger.log(
+            .storage,
+            level: .info,
+            payload: [
+                "fetch": "timeline",
+                "from_ts": fromTs.map { Int64($0) } ?? NSNull(),
+                "input_events": events.count,
+                "result_count": timeline.count,
+                "to_ts": toTs.map { Int64($0) } ?? NSNull()
+            ]
+        )
+        return timeline
     }
 
     public func fetchSessions(fromTs: Int64? = nil, toTs: Int64? = nil) throws -> [TimelineSession] {
         let timeline = try fetchTimeline(fromTs: fromTs, toTs: toTs)
-        return SessionSegmenter().segment(entries: timeline)
+        let sessions = SessionSegmenter().segment(entries: timeline)
+        TivraDebugLogger.log(
+            .storage,
+            level: .info,
+            payload: [
+                "fetch": "sessions",
+                "from_ts": fromTs.map { Int64($0) } ?? NSNull(),
+                "input_entries": timeline.count,
+                "result_count": sessions.count,
+                "to_ts": toTs.map { Int64($0) } ?? NSNull()
+            ]
+        )
+        return sessions
     }
 }

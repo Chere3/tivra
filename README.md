@@ -47,6 +47,17 @@ See [ROADMAP.md](./ROADMAP.md) for the full plan.
 - Swift 6 / Xcode 16+
 - Node.js 20+ (for extensions and landing)
 
+## Debug Console
+
+Set `TIVRA_DEBUG_LOGS=1` before launching Tivra from Terminal to print structured pipeline traces to the console.
+
+```bash
+cd apps/macos
+TIVRA_DEBUG_LOGS=1 open .build-xcode/Build/Products/Debug/FocusFlow.app
+```
+
+Each line is emitted as `ISO_TIMESTAMP CATEGORY LEVEL {json}` and covers frontmost app detection, idle transitions, browser merge decisions, session segmentation, and storage fetch/insert activity.
+
 ## License
 
 MIT

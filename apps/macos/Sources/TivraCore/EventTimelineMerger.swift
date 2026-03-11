@@ -30,10 +30,28 @@ public struct EventTimelineMerger {
         }
 
         guard let lastTimestamp = sortedEvents.last?.ts ?? horizonTs else {
+            TivraDebugLogger.log(
+                .mergeDecision,
+                level: .debug,
+                payload: [
+                    "event_count": events.count,
+                    "result_count": 0,
+                    "status": "empty_input"
+                ]
+            )
             return []
         }
 
         let effectiveHorizon = max(horizonTs ?? lastTimestamp, lastTimestamp)
+        TivraDebugLogger.log(
+            .mergeDecision,
+            level: .debug,
+            payload: [
+                "event_count": sortedEvents.count,
+                "horizon_ts": effectiveHorizon,
+                "last_event_ts": lastTimestamp
+            ]
+        )
         let idleEntries = extractIdleEntries(from: sortedEvents, horizonTs: effectiveHorizon)
         let browserEntries = extractBrowserEntries(from: sortedEvents, horizonTs: effectiveHorizon)
         let appEntries = extractAppEntries(from: sortedEvents, horizonTs: effectiveHorizon)
@@ -42,13 +60,26 @@ public struct EventTimelineMerger {
         let browserEntriesWithoutIdle = subtract(entries: browserEntries, removing: idleEntries)
         let deduplicatedApps = subtractBrowserConflicts(from: appEntriesWithoutIdle, browserEntries: browserEntriesWithoutIdle)
 
-        return (deduplicatedApps + browserEntriesWithoutIdle + idleEntries)
+        let result = (deduplicatedApps + browserEntriesWithoutIdle + idleEntries)
             .sorted { lhs, rhs in
                 if lhs.startTs == rhs.startTs {
                     return lhs.endTs < rhs.endTs
                 }
                 return lhs.startTs < rhs.startTs
             }
+
+        TivraDebugLogger.log(
+            .mergeDecision,
+            level: .info,
+            payload: [
+                "app_entries": appEntries.count,
+                "browser_entries": browserEntries.count,
+                "idle_entries": idleEntries.count,
+                "result_entries": result.count
+            ]
+        )
+
+        return result
     }
 
     private func extractAppEntries(from events: [TivraEvent], horizonTs: Int64) -> [TimelineEntry] {
@@ -57,6 +88,15 @@ public struct EventTimelineMerger {
 
         for (index, event) in appEvents.enumerated() {
             guard let payload = try? event.decodePayload(AppActivityPayload.self) else {
+                TivraDebugLogger.log(
+                    .mergeDecision,
+                    level: .error,
+                    payload: [
+                        "event_type": event.type.rawValue,
+                        "reason": "app_payload_decode_failed",
+                        "ts": event.ts
+                    ]
+                )
                 continue
             }
 
@@ -120,6 +160,18 @@ public struct EventTimelineMerger {
             guard let active = current else { return }
             let resolvedEndTs = max(min(endTs, horizonTs), active.startTs)
             if resolvedEndTs > active.startTs {
+                TivraDebugLogger.log(
+                    .browserActivity,
+                    level: .debug,
+                    payload: [
+                        "action": "close_interval",
+                        "domain": active.payload.domain,
+                        "end_ts": resolvedEndTs,
+                        "source": active.source.rawValue,
+                        "start_ts": active.startTs,
+                        "tab_id": active.payload.tabId
+                    ]
+                )
                 entries.append(
                     TimelineEntry(
                         startTs: active.startTs,
@@ -136,8 +188,30 @@ public struct EventTimelineMerger {
             case .tabActive:
                 closeCurrent(at: event.ts)
                 guard let payload = try? event.decodePayload(TabPayload.self) else {
+                    TivraDebugLogger.log(
+                        .browserActivity,
+                        level: .error,
+                        payload: [
+                            "event_type": event.type.rawValue,
+                            "reason": "tab_payload_decode_failed",
+                            "source": event.source.rawValue,
+                            "ts": event.ts
+                        ]
+                    )
                     continue
                 }
+                TivraDebugLogger.log(
+                    .browserActivity,
+                    level: .info,
+                    payload: [
+                        "action": "tab_active",
+                        "domain": payload.domain,
+                        "source": event.source.rawValue,
+                        "tab_id": payload.tabId,
+                        "ts": event.ts,
+                        "window_id": payload.windowId
+                    ]
+                )
                 current = ActiveBrowserState(
                     startTs: event.ts,
                     lastSeenTs: event.ts,
@@ -155,8 +229,29 @@ public struct EventTimelineMerger {
                 }
 
                 active.lastSeenTs = max(active.lastSeenTs, event.ts)
+                TivraDebugLogger.log(
+                    .browserActivity,
+                    level: .debug,
+                    payload: [
+                        "action": "heartbeat",
+                        "domain": payload.domain,
+                        "duration_ms": payload.durationMs,
+                        "source": event.source.rawValue,
+                        "tab_id": payload.tabId,
+                        "ts": event.ts
+                    ]
+                )
                 current = active
             case .tabBlur, .windowBlur, .idleStart:
+                TivraDebugLogger.log(
+                    .browserActivity,
+                    level: .debug,
+                    payload: [
+                        "action": "close_trigger",
+                        "reason": event.type.rawValue,
+                        "ts": event.ts
+                    ]
+                )
                 closeCurrent(at: event.ts)
             case .appActive:
                 guard
@@ -167,6 +262,17 @@ public struct EventTimelineMerger {
                     continue
                 }
 
+                TivraDebugLogger.log(
+                    .browserActivity,
+                    level: .debug,
+                    payload: [
+                        "action": "close_trigger",
+                        "bundle_id": payload.bundleIdentifier,
+                        "reason": event.type.rawValue,
+                        "source": active.source.rawValue,
+                        "ts": event.ts
+                    ]
+                )
                 _ = active
                 closeCurrent(at: event.ts)
             default:
@@ -189,13 +295,25 @@ public struct EventTimelineMerger {
             return false
         }
 
-        return appEntries.flatMap { entry in
+        let resolved = appEntries.flatMap { entry in
             guard case let .app(payload) = entry.kind, payload.bundleIdentifier.isRecognizedBrowserBundleID else {
                 return [entry]
             }
 
             return subtract(entry: entry, removing: browserIntervals)
         }
+
+        TivraDebugLogger.log(
+            .mergeDecision,
+            level: .debug,
+            payload: [
+                "browser_conflicts": browserIntervals.count,
+                "input_app_entries": appEntries.count,
+                "resolved_app_entries": resolved.count
+            ]
+        )
+
+        return resolved
     }
 
     private func subtract(entries: [TimelineEntry], removing masks: [TimelineEntry]) -> [TimelineEntry] {

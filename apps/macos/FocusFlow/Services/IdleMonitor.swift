@@ -1,6 +1,5 @@
 import Foundation
 import IOKit
-import OSLog
 import TivraCore
 
 @MainActor
@@ -8,7 +7,6 @@ final class IdleMonitor {
     private let idleThresholdSeconds: Int
     private let pollInterval: TimeInterval
     private let onEvent: (TivraEvent) -> Void
-    private let logger = Logger(subsystem: "com.chere3.focusflow", category: "idle-monitor")
     private var pollTimer: Timer?
     private var isIdle = false
 
@@ -46,9 +44,27 @@ final class IdleMonitor {
 
         if !isIdle, idleTimeSeconds >= idleThresholdSeconds {
             isIdle = true
+            TivraDebugLogger.log(
+                .idleState,
+                level: .info,
+                payload: [
+                    "idle_seconds": idleTimeSeconds,
+                    "threshold_seconds": idleThresholdSeconds,
+                    "transition": "entered_idle"
+                ]
+            )
             emitIdleEvent(type: .idleStart, idleTimeSeconds: idleTimeSeconds)
         } else if isIdle, idleTimeSeconds < idleThresholdSeconds {
             isIdle = false
+            TivraDebugLogger.log(
+                .idleState,
+                level: .info,
+                payload: [
+                    "idle_seconds": idleTimeSeconds,
+                    "threshold_seconds": idleThresholdSeconds,
+                    "transition": "resumed_activity"
+                ]
+            )
             emitIdleEvent(type: .idleEnd, idleTimeSeconds: idleTimeSeconds)
         }
     }
@@ -60,9 +76,25 @@ final class IdleMonitor {
                 source: .macos,
                 payload: IdlePayload(idleTimeSeconds: idleTimeSeconds)
             )
+            TivraDebugLogger.log(
+                .idleState,
+                level: .debug,
+                payload: [
+                    "event_type": type.rawValue,
+                    "idle_seconds": idleTimeSeconds,
+                    "ts": event.ts
+                ]
+            )
             onEvent(event)
         } catch {
-            logger.error("Failed to encode idle payload: \(error.localizedDescription, privacy: .public)")
+            TivraDebugLogger.log(
+                .idleState,
+                level: .error,
+                payload: [
+                    "error": error.localizedDescription,
+                    "event_type": type.rawValue
+                ]
+            )
         }
     }
 

@@ -28,6 +28,14 @@ public struct SessionSegmenter {
         }
 
         guard let firstEntry = sortedEntries.first else {
+            TivraDebugLogger.log(
+                .sessionSegment,
+                level: .debug,
+                payload: [
+                    "entry_count": entries.count,
+                    "result_sessions": 0
+                ]
+            )
             return []
         }
 
@@ -40,6 +48,17 @@ public struct SessionSegmenter {
             let gap = entry.startTs - currentEnd
 
             if gap > maxGapMs {
+                TivraDebugLogger.log(
+                    .sessionSegment,
+                    level: .info,
+                    payload: [
+                        "action": "split_session",
+                        "gap_ms": gap,
+                        "max_gap_ms": maxGapMs,
+                        "session_end_ts": currentEnd,
+                        "next_entry_ts": entry.startTs
+                    ]
+                )
                 sessions.append(
                     TimelineSession(
                         startTs: currentStart,
@@ -63,6 +82,16 @@ public struct SessionSegmenter {
                 endTs: currentEnd,
                 entries: currentEntries
             )
+        )
+
+        TivraDebugLogger.log(
+            .sessionSegment,
+            level: .info,
+            payload: [
+                "entry_count": sortedEntries.count,
+                "max_gap_ms": maxGapMs,
+                "result_sessions": sessions.count
+            ]
         )
 
         return sessions

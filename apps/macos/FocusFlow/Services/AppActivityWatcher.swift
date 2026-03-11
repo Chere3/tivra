@@ -1,6 +1,5 @@
 import AppKit
 import Foundation
-import OSLog
 import TivraCore
 
 @MainActor
@@ -14,7 +13,6 @@ final class AppActivityWatcher {
     private let workspace: NSWorkspace
     private let pollInterval: TimeInterval
     private let onEvent: (TivraEvent) -> Void
-    private let logger = Logger(subsystem: "com.chere3.focusflow", category: "app-activity")
     private var activationObserver: NSObjectProtocol?
     private var pollTimer: Timer?
     private var lastObservedApplication: ObservedApplication?
@@ -69,7 +67,7 @@ final class AppActivityWatcher {
             return
         }
 
-        publish(application: application)
+        publish(application: application, trigger: "activation")
     }
 
     private func captureFrontmostApplicationIfNeeded() {
@@ -77,10 +75,10 @@ final class AppActivityWatcher {
             return
         }
 
-        publish(application: application)
+        publish(application: application, trigger: "poll")
     }
 
-    private func publish(application: NSRunningApplication) {
+    private func publish(application: NSRunningApplication, trigger: String) {
         let observedApplication = ObservedApplication(
             bundleIdentifier: application.bundleIdentifier ?? "unknown.bundle.id",
             localizedName: application.localizedName ?? application.bundleIdentifier ?? "Unknown App",
@@ -88,6 +86,16 @@ final class AppActivityWatcher {
         )
 
         guard observedApplication != lastObservedApplication else {
+            TivraDebugLogger.log(
+                .frontmostApp,
+                level: .debug,
+                payload: [
+                    "bundle_id": observedApplication.bundleIdentifier,
+                    "deduplicated": true,
+                    "pid": Int(observedApplication.processIdentifier),
+                    "trigger": trigger
+                ]
+            )
             return
         }
 
@@ -103,9 +111,28 @@ final class AppActivityWatcher {
                     processIdentifier: observedApplication.processIdentifier
                 )
             )
+            TivraDebugLogger.log(
+                .frontmostApp,
+                level: .info,
+                payload: [
+                    "bundle_id": observedApplication.bundleIdentifier,
+                    "event_type": event.type.rawValue,
+                    "name": observedApplication.localizedName,
+                    "pid": Int(observedApplication.processIdentifier),
+                    "trigger": trigger,
+                    "ts": event.ts
+                ]
+            )
             onEvent(event)
         } catch {
-            logger.error("Failed to encode app activity payload: \(error.localizedDescription, privacy: .public)")
+            TivraDebugLogger.log(
+                .frontmostApp,
+                level: .error,
+                payload: [
+                    "error": error.localizedDescription,
+                    "trigger": trigger
+                ]
+            )
         }
     }
 }
