@@ -83,7 +83,7 @@ Que Tivra no solo mida enfoque, sino que **ejecute sesiones de enfoque activas**
 
 ### Week 6 — Insights + Beta
 - [ ] Weekly narrative summary (plain language, not just numbers)
-- [ ] Firefox/Zen extension (port of Chromium extension)
+- [x] Firefox/Zen extension (port of Chromium extension)
 - [ ] Landing page v1 (hero, features, privacy, waitlist)
 - [ ] Onboarding flow (install extension → grant permissions → first insight)
 - [ ] Private beta with 20–50 users

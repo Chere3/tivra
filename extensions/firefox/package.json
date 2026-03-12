@@ -1,0 +1,12 @@
+{
+  "name": "@tivra/firefox-extension",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "clean": "rm -rf dist",
+    "build": "npm run clean && node ./scripts/build.mjs",
+    "lint": "npm run build",
+    "test": "npm run build && node --test tests/*.test.mjs"
+  }
+}

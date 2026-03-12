@@ -1,0 +1,28 @@
+{
+  "manifest_version": 2,
+  "name": "Tivra",
+  "version": "0.1.0",
+  "description": "Local-first browser activity tracking for Tivra.",
+  "background": {
+    "scripts": [
+      "dist/background.js"
+    ]
+  },
+  "permissions": [
+    "tabs",
+    "idle",
+    "storage",
+    "nativeMessaging",
+    "http://127.0.0.1:4242/*",
+    "http://localhost:4242/*"
+  ],
+  "browser_action": {
+    "default_title": "Tivra"
+  },
+  "browser_specific_settings": {
+    "gecko": {
+      "id": "tivra-extension-firefox@tivra.app",
+      "strict_min_version": "109.0"
+    }
+  }
+}

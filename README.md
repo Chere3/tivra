@@ -72,7 +72,7 @@ Security model:
 - Localhost fallback now requires an app-generated shared secret stored in macOS Keychain.
 - Requests are signed over `method + path + timestamp + nonce + rawBody`.
 - The app rejects missing/invalid signatures, stale timestamps, and replayed nonces.
-- The Chromium extension defaults to minimized browser payloads: domain + tab/window ids, empty title, and URL reduced to origin only.
+- The Chromium and Firefox extensions default to minimized browser payloads: domain + tab/window ids, empty title, and URL reduced to origin only.
 
 Dev bootstrap flow:
 
