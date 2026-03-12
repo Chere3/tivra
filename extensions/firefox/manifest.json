@@ -4,9 +4,7 @@
   "version": "0.1.0",
   "description": "Local-first browser activity tracking for Tivra.",
   "background": {
-    "scripts": [
-      "dist/background.js"
-    ]
+    "page": "background.html"
   },
   "permissions": [
     "tabs",
