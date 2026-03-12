@@ -1,0 +1,9 @@
+{
+  "name": "com.tivra.host",
+  "description": "Tivra native messaging host",
+  "path": "__HOST_PATH__",
+  "type": "stdio",
+  "allowed_extensions": [
+    "tivra-extension-firefox@tivra.app"
+  ]
+}

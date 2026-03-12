@@ -35,6 +35,22 @@ The manifest stays at the package root and the background script is loaded from 
 
 For a permanent install, package/sign the add-on normally for Firefox distribution. The included Gecko extension ID is `tivra-extension-firefox@tivra.app`, which should also be added to the macOS native host manifest `allowed_extensions` list for Native Messaging.
 
+## Native Messaging setup (Firefox/Zen)
+
+Install the local native host bridge:
+
+```bash
+cd extensions/firefox/native-host
+./install-native-host.sh
+```
+
+This installs `com.tivra.host` manifests to:
+
+- `~/Library/Application Support/Mozilla/NativeMessagingHosts/com.tivra.host.json`
+- `~/Library/Application Support/Zen/NativeMessagingHosts/com.tivra.host.json`
+
+If you use temporary add-ons in `about:debugging`, keep the extension ID as `tivra-extension-firefox@tivra.app` (already set in `manifest.json`).
+
 ## Permissions
 
 - `tabs`: read active tab metadata and detect tab switches
