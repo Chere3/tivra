@@ -59,6 +59,11 @@ export class EventTransport {
     for (const kind of order) {
       try {
         await this.sendWithRetries(kind, event, config)
+        await this.writeConnectionHealth({
+          state: 'connected',
+          transport: kind,
+          eventType: event.type,
+        })
         this.log('info', `transport used: ${kind}`)
         return
       } catch (error) {
@@ -74,7 +79,15 @@ export class EventTransport {
       }
     }
 
-    throw lastError instanceof Error ? lastError : new Error('Failed to send event')
+    const normalizedError =
+      lastError instanceof Error ? lastError : new Error('Failed to send event')
+    await this.writeConnectionHealth({
+      state: 'offline',
+      transport: null,
+      eventType: event.type,
+      error: normalizedError.message,
+    })
+    throw normalizedError
   }
 
   private async getConfig(): Promise<TransportConfig> {
@@ -243,6 +256,24 @@ export class EventTransport {
     }
 
     return delay + Math.floor(Math.random() * jitterMs)
+  }
+
+  private async writeConnectionHealth(input: {
+    state: 'connected' | 'offline'
+    transport: TransportKind | null
+    eventType: TivraEvent['type']
+    error?: string
+  }): Promise<void> {
+    const now = Date.now()
+    await storageLocalSet({
+      tivraConnectionState: input.state,
+      tivraLastTransport: input.transport,
+      tivraLastEventType: input.eventType,
+      tivraLastUpdatedAt: now,
+      tivraLastSuccessAt: input.state === 'connected' ? now : null,
+      tivraLastFailureAt: input.state === 'offline' ? now : null,
+      tivraLastError: input.error ?? null,
+    })
   }
 
   private log(level: 'info' | 'warn', message: string, error?: unknown): void {

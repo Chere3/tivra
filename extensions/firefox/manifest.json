@@ -15,7 +15,8 @@
     "http://localhost:4242/*"
   ],
   "browser_action": {
-    "default_title": "Tivra"
+    "default_title": "Tivra",
+    "default_popup": "popup.html"
   },
   "browser_specific_settings": {
     "gecko": {
