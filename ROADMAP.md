@@ -43,6 +43,9 @@ Build the best attention intelligence platform for Mac power users: cross-browse
 - [ ] Focus session launcher (replaces FocusFlow Pomodoro core)
 - [ ] Session stats: duration, apps used, sites visited
 - [ ] Menu bar widget: current session status
+- [ ] Extension companion status UI (Apple-style) with connection health, active transport, and last event diagnostics
+- [ ] Extension mini-dashboard parity (read-only) with app core cards: timeline snapshot, top domains/apps, current session state
+- [ ] Shared design tokens between app + extensions to keep visual parity (glass, spacing, typography, color semantics)
 
 ---
 
