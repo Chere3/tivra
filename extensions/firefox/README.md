@@ -29,7 +29,7 @@ npm run test --workspace @tivra/firefox-extension
    - Firefox: `about:debugging#/runtime/this-firefox`
    - Zen: `about:debugging#/runtime/this-firefox`
 3. Choose `Load Temporary Add-on`.
-4. Select [`extensions/firefox/manifest.json`](/Users/diego/Documents/proyectos/focusflow/extensions/firefox/manifest.json).
+4. Select `extensions/firefox/manifest.json`.
 
 The manifest stays at the package root and the background script is loaded from `dist/background.js`.
 
@@ -61,7 +61,7 @@ If you use temporary add-ons in `about:debugging`, keep the extension ID as `tiv
 
 ## Transport configuration
 
-Defaults live in [`src/config.ts`](/Users/diego/Documents/proyectos/focusflow/extensions/firefox/src/config.ts):
+Defaults live in `src/config.ts`:
 
 - Native Messaging host: `com.tivra.host`
 - Localhost fallback endpoint: `http://127.0.0.1:4242/events`

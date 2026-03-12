@@ -30,7 +30,7 @@ npm run test --workspace @tivra/chromium-extension
    - Arc: `chrome://extensions`
 3. Enable Developer Mode.
 4. Choose `Load unpacked`.
-5. Select [`extensions/chromium`](/Users/diego/Documents/proyectos/focusflow/extensions/chromium).
+5. Select `extensions/chromium`.
 
 The manifest stays at the package root and the built service worker is loaded from `dist/service-worker.js`.
 
@@ -53,7 +53,7 @@ The manifest stays at the package root and the built service worker is loaded fr
 
 ## Transport configuration
 
-Defaults live in [`src/config.ts`](/Users/diego/Documents/proyectos/focusflow/extensions/chromium/src/config.ts):
+Defaults live in `src/config.ts`:
 
 - Native Messaging host: `com.tivra.host`
 - Localhost fallback endpoint: `http://127.0.0.1:4242/events`

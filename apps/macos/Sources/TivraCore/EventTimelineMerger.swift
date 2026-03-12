@@ -256,9 +256,17 @@ public struct EventTimelineMerger {
             case .appActive:
                 guard
                     let active = current,
-                    let payload = try? event.decodePayload(AppActivityPayload.self),
-                    !payload.bundleIdentifier.isRecognizedBrowserBundleID
+                    let payload = try? event.decodePayload(AppActivityPayload.self)
                 else {
+                    continue
+                }
+
+                let switchedToDifferentBrowser =
+                    payload.bundleIdentifier.isRecognizedBrowserBundleID
+                    && !payload.bundleIdentifier.belongsToBrowserSource(active.source)
+                let switchedToNonBrowser = !payload.bundleIdentifier.isRecognizedBrowserBundleID
+
+                guard switchedToDifferentBrowser || switchedToNonBrowser else {
                     continue
                 }
 
@@ -273,7 +281,6 @@ public struct EventTimelineMerger {
                         "ts": event.ts
                     ]
                 )
-                _ = active
                 closeCurrent(at: event.ts)
             default:
                 break
@@ -368,17 +375,37 @@ private extension String {
         Self.browserBundleIdentifiers.contains(self)
     }
 
-    static let browserBundleIdentifiers: Set<String> = [
-        "com.apple.Safari",
+    func belongsToBrowserSource(_ source: TivraEventSource) -> Bool {
+        switch source {
+        case .chromium:
+            return Self.chromiumBundleIdentifiers.contains(self)
+        case .firefox:
+            return Self.firefoxBundleIdentifiers.contains(self)
+        case .safari:
+            return self == "com.apple.Safari"
+        default:
+            return false
+        }
+    }
+
+    static let chromiumBundleIdentifiers: Set<String> = [
         "com.google.Chrome",
         "com.google.Chrome.canary",
         "com.brave.Browser",
         "com.brave.Browser.beta",
         "company.thebrowser.Browser",
         "com.microsoft.edgemac",
-        "org.mozilla.firefox",
-        "org.mozilla.firefoxdeveloperedition",
         "com.operasoftware.Opera",
         "com.operasoftware.OperaNext"
     ]
+
+    static let firefoxBundleIdentifiers: Set<String> = [
+        "org.mozilla.firefox",
+        "org.mozilla.firefoxdeveloperedition"
+    ]
+
+    static let browserBundleIdentifiers: Set<String> =
+        Set(["com.apple.Safari"])
+        .union(chromiumBundleIdentifiers)
+        .union(firefoxBundleIdentifiers)
 }

@@ -124,8 +124,9 @@ final class IdleMonitor {
         }
 
         if let idleTimeData = idleTimeProperty as? Data, idleTimeData.count >= MemoryLayout<UInt64>.size {
-            let nanoseconds = idleTimeData.withUnsafeBytes { rawBuffer in
-                rawBuffer.load(as: UInt64.self)
+            var nanoseconds: UInt64 = 0
+            _ = withUnsafeMutableBytes(of: &nanoseconds) { destination in
+                idleTimeData.copyBytes(to: destination)
             }
             return Int(nanoseconds / 1_000_000_000)
         }

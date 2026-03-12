@@ -54,6 +54,11 @@
          <EnvironmentVariable
             key = "TIVRA_DEBUG_LOGS"
             value = "1"
+            isEnabled = "NO">
+         </EnvironmentVariable>
+         <EnvironmentVariable
+            key = "TIVRA_ENABLE_LOCALHOST_BOOTSTRAP"
+            value = "1"
             isEnabled = "YES">
          </EnvironmentVariable>
       </EnvironmentVariables>

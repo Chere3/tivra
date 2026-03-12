@@ -54,21 +54,21 @@ Build the best attention intelligence platform for Mac power users: cross-browse
 ### Objetivo
 Que Tivra no solo mida enfoque, sino que **ejecute sesiones de enfoque activas** estilo Raycast/RescueTime: iniciar sesión, bloquear distracciones, y aplicar reglas por perfil.
 
-### Week 5 — Focus Session Engine v2
+### Pro Sprint A — Focus Session Engine v2
 - [ ] Session templates: Deep Work, Admin, Study, Custom
 - [ ] Session states: `planned`, `running`, `paused`, `completed`, `aborted`
 - [ ] Quick launcher global (hotkey + menubar) para iniciar sesión en <3s
 - [ ] Reglas por sesión: allowlist/blocklist de apps y dominios
 - [ ] Persistencia local de sesiones (SQLite) + métricas básicas por sesión
 
-### Week 6 — Blocking & Enforcement (macOS)
+### Pro Sprint B — Blocking & Enforcement (macOS)
 - [ ] Soft block: nudges + interstitial para dominios/apps distractoras
 - [ ] Hard block opcional con cooldown configurable
 - [ ] Block profiles por contexto (Work, Study, Personal)
 - [ ] Break windows y grace periods para evitar fricción excesiva
 - [ ] Auditoría local: por qué se bloqueó, cuándo, y qué regla aplicó
 
-### Week 7 — Enterprise polish (v1 product maturity)
+### Pro Sprint C — Enterprise polish (v1 product maturity)
 - [ ] UX de control center: crear/editar perfiles y sesiones
 - [ ] Modo "Do Not Disturb Focus" integrado en sesión
 - [ ] Failsafe UX: bypass temporal con motivo (logged)

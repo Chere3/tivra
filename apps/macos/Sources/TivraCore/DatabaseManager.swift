@@ -30,6 +30,8 @@ public final class DatabaseManager {
             encryptionConfiguration,
             hasKey: databaseKey != nil
         )
+        // TODO: Pass `databaseKey` into GRDB configuration once SQLCipher is linked.
+        // Current builds intentionally keep the DB unencrypted while we validate key provisioning end-to-end.
         dbPool = try! DatabasePool(path: dbURL.path)
 
         try! migrate()

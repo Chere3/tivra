@@ -286,11 +286,6 @@ private final class LocalhostFallbackReceiver {
     }
 
     private func processBootstrap(_ request: HTTPRequest, on connection: NWConnection) {
-        guard request.method.uppercased() == "GET" else {
-            respond(on: connection, status: .badRequest, body: #"{"ok":false,"error":"bad_request"}"#)
-            return
-        }
-
         guard bootstrapEnabled else {
             respond(on: connection, status: .forbidden, body: #"{"ok":false,"error":"bootstrap_disabled"}"#)
             return

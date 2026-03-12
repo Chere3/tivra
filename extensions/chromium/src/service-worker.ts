@@ -25,6 +25,7 @@ const state: BrowserState = {
 
 let heartbeatTimer: ReturnType<typeof setTimeout> | null = null
 let bootstrapping: Promise<void> | null = null
+let idleStartedAtMs: number | null = null
 let privacyConfigCache: {
   value: PrivacyConfig
   expiresAt: number
@@ -207,7 +208,11 @@ async function handleIdleStateChanged(nextState: chrome.idle.IdleState): Promise
   state.idleState = nextState
 
   if (nextState === 'active' && (previous === 'idle' || previous === 'locked')) {
-    await emit(makeIdleEvent('idle_end', 0))
+    const idleDurationSeconds = idleStartedAtMs
+      ? Math.max(0, Math.floor((Date.now() - idleStartedAtMs) / 1_000))
+      : 0
+    idleStartedAtMs = null
+    await emit(makeIdleEvent('idle_end', idleDurationSeconds))
 
     if (state.windowFocused) {
       const currentTab = await getCurrentActiveTab()
@@ -220,6 +225,7 @@ async function handleIdleStateChanged(nextState: chrome.idle.IdleState): Promise
   }
 
   if ((nextState === 'idle' || nextState === 'locked') && previous === 'active') {
+    idleStartedAtMs = Date.now()
     stopHeartbeat()
     await emit(makeIdleEvent('idle_start', DEFAULT_IDLE_DETECTION_SECONDS))
   }
