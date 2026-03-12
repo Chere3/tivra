@@ -141,6 +141,12 @@ def main():
             msg = read_message()
             if msg is None:
                 break
+
+            # Lightweight health check path used for debugging native messaging setup.
+            if isinstance(msg, dict) and msg.get("ping") is True:
+                send_message({"ok": True, "pong": True, "host": "com.tivra.host"})
+                continue
+
             result = post_event(msg)
             send_message(result)
         except Exception as e:
