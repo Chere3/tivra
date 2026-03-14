@@ -8,16 +8,20 @@
 
 /* Begin PBXBuildFile section */
 		224AA9109F08B93E5DDBD940 /* PomodoroSettings.swift in Sources */ = {isa = PBXBuildFile; fileRef = 02383C456EFE795221FD0D30 /* PomodoroSettings.swift */; };
+		2E98C6A56854431D719755E7 /* AppActivityWatcher.swift in Sources */ = {isa = PBXBuildFile; fileRef = B52BA76B9D307F1A61314B67 /* AppActivityWatcher.swift */; };
 		3B27B8ED1243FE5D57981936 /* WidgetCompactView.swift in Sources */ = {isa = PBXBuildFile; fileRef = C5D396F2E4EB21D05E1F0B6C /* WidgetCompactView.swift */; };
 		50C016129971415E9AEDC32F /* DoNotDisturbService.swift in Sources */ = {isa = PBXBuildFile; fileRef = 0FCF6435AAB8034B86B7784F /* DoNotDisturbService.swift */; };
+		6257044C3FF8468FBAE0551B /* IdleMonitor.swift in Sources */ = {isa = PBXBuildFile; fileRef = 33D0C0CD829C52BB715B0421 /* IdleMonitor.swift */; };
 		634FEE628AC0194F1ED9C7BA /* RaycastFocusService.swift in Sources */ = {isa = PBXBuildFile; fileRef = 794B8DC9F525BA3FE52C0715 /* RaycastFocusService.swift */; };
 		682FDF3B7109ACF27B76C63D /* FloatingWindowConfigurator.swift in Sources */ = {isa = PBXBuildFile; fileRef = 4B6B4968BDCB348E3A9B6C3E /* FloatingWindowConfigurator.swift */; };
 		869D1D39C6376A31416A5922 /* FocusFlowApp.swift in Sources */ = {isa = PBXBuildFile; fileRef = 1B22DC30E560040746CAB3D5 /* FocusFlowApp.swift */; };
 		8C7E316C4A58EA4A59E0D13A /* ContentView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 6DD3332734CF3C506136512B /* ContentView.swift */; };
 		8D74F2B637C7F4548070E279 /* SettingsView.swift in Sources */ = {isa = PBXBuildFile; fileRef = F552D7313B5EF0533A7F4F78 /* SettingsView.swift */; };
+		A753F4680E153CFC046B31C2 /* TivraCore in Frameworks */ = {isa = PBXBuildFile; productRef = FD7567A40610271504A3A61A /* TivraCore */; };
 		AC2812989857156191EB2952 /* PomodoroPhase.swift in Sources */ = {isa = PBXBuildFile; fileRef = 84F3A7AE8CB62DC0C41BA851 /* PomodoroPhase.swift */; };
 		AD43F5E6E50699A4BA79F8B7 /* PomodoroViewModel.swift in Sources */ = {isa = PBXBuildFile; fileRef = 6E4346939D9C974631C6AEC6 /* PomodoroViewModel.swift */; };
 		BB4B48340707AE452668C117 /* AppStyle.swift in Sources */ = {isa = PBXBuildFile; fileRef = 11E0E3F369BAE34AC06B6893 /* AppStyle.swift */; };
+		BCF580DCCCD7E7A5234A4C95 /* ActivityTrackingController.swift in Sources */ = {isa = PBXBuildFile; fileRef = 4D1F904CBA7BFECF04EAB38F /* ActivityTrackingController.swift */; };
 /* End PBXBuildFile section */
 
 /* Begin PBXFileReference section */
@@ -25,16 +29,31 @@
 		0FCF6435AAB8034B86B7784F /* DoNotDisturbService.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = DoNotDisturbService.swift; sourceTree = "<group>"; };
 		11E0E3F369BAE34AC06B6893 /* AppStyle.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AppStyle.swift; sourceTree = "<group>"; };
 		1B22DC30E560040746CAB3D5 /* FocusFlowApp.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = FocusFlowApp.swift; sourceTree = "<group>"; };
+		33D0C0CD829C52BB715B0421 /* IdleMonitor.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = IdleMonitor.swift; sourceTree = "<group>"; };
 		46C82C6AFF6D526B52DC390B /* Info.plist */ = {isa = PBXFileReference; lastKnownFileType = text.plist; path = Info.plist; sourceTree = "<group>"; };
 		4B6B4968BDCB348E3A9B6C3E /* FloatingWindowConfigurator.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = FloatingWindowConfigurator.swift; sourceTree = "<group>"; };
+		4D1F904CBA7BFECF04EAB38F /* ActivityTrackingController.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ActivityTrackingController.swift; sourceTree = "<group>"; };
 		6DD3332734CF3C506136512B /* ContentView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ContentView.swift; sourceTree = "<group>"; };
 		6E4346939D9C974631C6AEC6 /* PomodoroViewModel.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = PomodoroViewModel.swift; sourceTree = "<group>"; };
 		794B8DC9F525BA3FE52C0715 /* RaycastFocusService.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = RaycastFocusService.swift; sourceTree = "<group>"; };
 		84F3A7AE8CB62DC0C41BA851 /* PomodoroPhase.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = PomodoroPhase.swift; sourceTree = "<group>"; };
+		88BD91F37F3A8AB6E26DF588 /* macos */ = {isa = PBXFileReference; lastKnownFileType = folder; name = macos; path = .; sourceTree = SOURCE_ROOT; };
 		AF2CA8D18F777F2E2A08CB53 /* FocusFlow.app */ = {isa = PBXFileReference; explicitFileType = wrapper.application; includeInIndex = 0; path = FocusFlow.app; sourceTree = BUILT_PRODUCTS_DIR; };
+		B52BA76B9D307F1A61314B67 /* AppActivityWatcher.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AppActivityWatcher.swift; sourceTree = "<group>"; };
 		C5D396F2E4EB21D05E1F0B6C /* WidgetCompactView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = WidgetCompactView.swift; sourceTree = "<group>"; };
 		F552D7313B5EF0533A7F4F78 /* SettingsView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SettingsView.swift; sourceTree = "<group>"; };
 /* End PBXFileReference section */
+
+/* Begin PBXFrameworksBuildPhase section */
+		6D8A433A2E70C42D909C48B4 /* Frameworks */ = {
+			isa = PBXFrameworksBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+				A753F4680E153CFC046B31C2 /* TivraCore in Frameworks */,
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+/* End PBXFrameworksBuildPhase section */
 
 /* Begin PBXGroup section */
 		12179C1D13D2B700471A3197 /* App */ = {
@@ -89,7 +108,10 @@
 		5BE78BD93877675BB95FF630 /* Services */ = {
 			isa = PBXGroup;
 			children = (
+				4D1F904CBA7BFECF04EAB38F /* ActivityTrackingController.swift */,
+				B52BA76B9D307F1A61314B67 /* AppActivityWatcher.swift */,
 				0FCF6435AAB8034B86B7784F /* DoNotDisturbService.swift */,
+				33D0C0CD829C52BB715B0421 /* IdleMonitor.swift */,
 				794B8DC9F525BA3FE52C0715 /* RaycastFocusService.swift */,
 			);
 			path = Services;
@@ -116,6 +138,7 @@
 			isa = PBXGroup;
 			children = (
 				514194178FCA7D4F2C2C9927 /* FocusFlow */,
+				E094E7127F2D0E7BFAAE3C8A /* Packages */,
 				3FEAAE055FC1FDD581F0881F /* Products */,
 			);
 			sourceTree = "<group>";
@@ -136,6 +159,14 @@
 			path = Resources;
 			sourceTree = "<group>";
 		};
+		E094E7127F2D0E7BFAAE3C8A /* Packages */ = {
+			isa = PBXGroup;
+			children = (
+				88BD91F37F3A8AB6E26DF588 /* macos */,
+			);
+			name = Packages;
+			sourceTree = "<group>";
+		};
 /* End PBXGroup section */
 
 /* Begin PBXNativeTarget section */
@@ -144,6 +175,7 @@
 			buildConfigurationList = 6F1FF262C8813E8AC5EDCF15 /* Build configuration list for PBXNativeTarget "FocusFlow" */;
 			buildPhases = (
 				75C0FE50CA8B08BF3C4E357C /* Sources */,
+				6D8A433A2E70C42D909C48B4 /* Frameworks */,
 			);
 			buildRules = (
 			);
@@ -151,6 +183,7 @@
 			);
 			name = FocusFlow;
 			packageProductDependencies = (
+				FD7567A40610271504A3A61A /* TivraCore */,
 			);
 			productName = FocusFlow;
 			productReference = AF2CA8D18F777F2E2A08CB53 /* FocusFlow.app */;
@@ -179,6 +212,9 @@
 			);
 			mainGroup = 894B6BA12AC8F45C650AF178;
 			minimizedProjectReferenceProxies = 1;
+			packageReferences = (
+				B24AAD682781739711C2D83C /* XCLocalSwiftPackageReference "." */,
+			);
 			preferredProjectObjectVersion = 77;
 			productRefGroup = 3FEAAE055FC1FDD581F0881F /* Products */;
 			projectDirPath = "";
@@ -194,11 +230,14 @@
 			isa = PBXSourcesBuildPhase;
 			buildActionMask = 2147483647;
 			files = (
+				BCF580DCCCD7E7A5234A4C95 /* ActivityTrackingController.swift in Sources */,
+				2E98C6A56854431D719755E7 /* AppActivityWatcher.swift in Sources */,
 				BB4B48340707AE452668C117 /* AppStyle.swift in Sources */,
 				8C7E316C4A58EA4A59E0D13A /* ContentView.swift in Sources */,
 				50C016129971415E9AEDC32F /* DoNotDisturbService.swift in Sources */,
 				682FDF3B7109ACF27B76C63D /* FloatingWindowConfigurator.swift in Sources */,
 				869D1D39C6376A31416A5922 /* FocusFlowApp.swift in Sources */,
+				6257044C3FF8468FBAE0551B /* IdleMonitor.swift in Sources */,
 				AC2812989857156191EB2952 /* PomodoroPhase.swift in Sources */,
 				224AA9109F08B93E5DDBD940 /* PomodoroSettings.swift in Sources */,
 				AD43F5E6E50699A4BA79F8B7 /* PomodoroViewModel.swift in Sources */,
@@ -392,6 +431,20 @@
 			defaultConfigurationName = Debug;
 		};
 /* End XCConfigurationList section */
+
+/* Begin XCLocalSwiftPackageReference section */
+		B24AAD682781739711C2D83C /* XCLocalSwiftPackageReference "." */ = {
+			isa = XCLocalSwiftPackageReference;
+			relativePath = .;
+		};
+/* End XCLocalSwiftPackageReference section */
+
+/* Begin XCSwiftPackageProductDependency section */
+		FD7567A40610271504A3A61A /* TivraCore */ = {
+			isa = XCSwiftPackageProductDependency;
+			productName = TivraCore;
+		};
+/* End XCSwiftPackageProductDependency section */
 	};
 	rootObject = 97DE19DA9AB725EE9C06FF9B /* Project object */;
 }

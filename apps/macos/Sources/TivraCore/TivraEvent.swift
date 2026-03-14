@@ -4,6 +4,7 @@ import GRDB
 // MARK: - Event types
 
 public enum TivraEventType: String, Codable {
+    case appActive   = "app_active"
     case tabActive   = "tab_active"
     case tabBlur     = "tab_blur"
     case windowBlur  = "window_blur"
@@ -21,7 +22,19 @@ public enum TivraEventSource: String, Codable {
 
 // MARK: - Payload types
 
-public struct TabPayload: Codable {
+public struct AppActivityPayload: Codable, Equatable {
+    public let bundleIdentifier: String
+    public let localizedName: String
+    public let processIdentifier: Int32
+
+    public init(bundleIdentifier: String, localizedName: String, processIdentifier: Int32) {
+        self.bundleIdentifier = bundleIdentifier
+        self.localizedName = localizedName
+        self.processIdentifier = processIdentifier
+    }
+}
+
+public struct TabPayload: Codable, Equatable {
     public let domain: String
     public let title: String
     public let tabId: String
@@ -37,7 +50,7 @@ public struct TabPayload: Codable {
     }
 }
 
-public struct IdlePayload: Codable {
+public struct IdlePayload: Codable, Equatable {
     public let idleTimeSeconds: Int
 
     public init(idleTimeSeconds: Int) {
@@ -45,7 +58,7 @@ public struct IdlePayload: Codable {
     }
 }
 
-public struct HeartbeatPayload: Codable {
+public struct HeartbeatPayload: Codable, Equatable {
     public let domain: String
     public let tabId: String
     public let durationMs: Int
@@ -92,6 +105,10 @@ public struct TivraEvent: Identifiable {
         self.ts = ts
         self.source = source
         self.payload = try JSONEncoder().encode(payload)
+    }
+
+    public func decodePayload<P: Decodable>(_ type: P.Type) throws -> P {
+        try JSONDecoder().decode(P.self, from: payload)
     }
 }
 

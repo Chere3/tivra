@@ -12,29 +12,30 @@ Build the best attention intelligence platform for Mac power users: cross-browse
 
 ### Week 1 — Event schema + local storage
 - [ ] Define canonical `TivraEvent` schema in `packages/event-schema`
-- [ ] Set up SQLite database via GRDB in macOS app
-- [ ] Implement event ingestion pipeline (receive → validate → store)
-- [ ] Unit tests for event schema and storage layer
+- [x] Set up SQLite database via GRDB in macOS app
+- [x] Implement event ingestion pipeline (receive → validate → store)
+- [x] Unit tests for event schema and storage layer
 - [ ] Monorepo setup with Turborepo (build, lint, type-check)
 
 ### Week 2 — Chromium extension v1
-- [ ] Background service worker (Manifest V3)
-- [ ] Track: `tab_active`, `tab_blur`, `window_blur`, `idle_start/end`
-- [ ] Heartbeat every 10s while tab is active
-- [ ] Native Messaging bridge → macOS app
-- [ ] Fallback: localhost:4242 (for dev/non-native mode)
-- [ ] Test on Chrome, Edge, Brave, Arc
+- [x] Background service worker (Manifest V3)
+- [x] Track: `tab_active`, `tab_blur`, `window_blur`, `idle_start/end`
+- [x] Heartbeat every 10s while tab is active
+- [x] Native Messaging bridge → macOS app
+- [x] Fallback: localhost:4242 (for dev/non-native mode)
+- [ ] Manual validation on Chrome, Edge, Brave, Arc
+- [x] Compatibility notes for Chrome, Edge, Brave, Arc
 
 ---
 
 ## Phase 2 — macOS Watcher + Basic UI (Weeks 3–4)
 
 ### Week 3 — macOS app watcher
-- [ ] Track frontmost app (NSWorkspace)
-- [ ] Track idle / AFK (IOKit HID idle time)
-- [ ] Merge browser events + app events into unified timeline
-- [ ] Deduplicate and resolve conflicts (e.g. browser is frontmost app)
-- [ ] Session segmentation (gap > 5 min = new session)
+- [x] Track frontmost app (NSWorkspace)
+- [x] Track idle / AFK (IOKit HID idle time)
+- [x] Merge browser events + app events into unified timeline
+- [x] Deduplicate and resolve conflicts (e.g. browser is frontmost app)
+- [x] Session segmentation (gap > 5 min = new session)
 
 ### Week 4 — Timeline + Focus Sessions v1
 - [ ] Daily timeline view (app + domains, color-coded)
@@ -42,8 +43,37 @@ Build the best attention intelligence platform for Mac power users: cross-browse
 - [ ] Focus session launcher (replaces FocusFlow Pomodoro core)
 - [ ] Session stats: duration, apps used, sites visited
 - [ ] Menu bar widget: current session status
+- [ ] Extension companion status UI (Apple-style) with connection health, active transport, and last event diagnostics
+- [ ] Extension mini-dashboard parity (read-only) with app core cards: timeline snapshot, top domains/apps, current session state
+- [ ] Shared design tokens between app + extensions to keep visual parity (glass, spacing, typography, color semantics)
 
 ---
+
+## Focus Sessions Pro Track (empresa-grade)
+
+### Objetivo
+Que Tivra no solo mida enfoque, sino que **ejecute sesiones de enfoque activas** estilo Raycast/RescueTime: iniciar sesión, bloquear distracciones, y aplicar reglas por perfil.
+
+### Pro Sprint A — Focus Session Engine v2
+- [ ] Session templates: Deep Work, Admin, Study, Custom
+- [ ] Session states: `planned`, `running`, `paused`, `completed`, `aborted`
+- [ ] Quick launcher global (hotkey + menubar) para iniciar sesión en <3s
+- [ ] Reglas por sesión: allowlist/blocklist de apps y dominios
+- [ ] Persistencia local de sesiones (SQLite) + métricas básicas por sesión
+
+### Pro Sprint B — Blocking & Enforcement (macOS)
+- [ ] Soft block: nudges + interstitial para dominios/apps distractoras
+- [ ] Hard block opcional con cooldown configurable
+- [ ] Block profiles por contexto (Work, Study, Personal)
+- [ ] Break windows y grace periods para evitar fricción excesiva
+- [ ] Auditoría local: por qué se bloqueó, cuándo, y qué regla aplicó
+
+### Pro Sprint C — Enterprise polish (v1 product maturity)
+- [ ] UX de control center: crear/editar perfiles y sesiones
+- [ ] Modo "Do Not Disturb Focus" integrado en sesión
+- [ ] Failsafe UX: bypass temporal con motivo (logged)
+- [ ] Telemetría local de efectividad (sin cloud en v1)
+- [ ] E2E tests para flujo start → enforce → complete
 
 ## Phase 3 — Habit Intelligence (Weeks 5–6)
 
@@ -56,7 +86,7 @@ Build the best attention intelligence platform for Mac power users: cross-browse
 
 ### Week 6 — Insights + Beta
 - [ ] Weekly narrative summary (plain language, not just numbers)
-- [ ] Firefox/Zen extension (port of Chromium extension)
+- [x] Firefox/Zen extension (port of Chromium extension)
 - [ ] Landing page v1 (hero, features, privacy, waitlist)
 - [ ] Onboarding flow (install extension → grant permissions → first insight)
 - [ ] Private beta with 20–50 users

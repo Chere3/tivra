@@ -9,6 +9,9 @@ settings:
     PRODUCT_BUNDLE_IDENTIFIER: com.chere3.focusflow
     SWIFT_VERSION: 5.10
     MACOSX_DEPLOYMENT_TARGET: 14.0
+packages:
+  TivraCore:
+    path: .
 targets:
   FocusFlow:
     type: application
@@ -17,6 +20,9 @@ targets:
       - path: FocusFlow
     resources:
       - path: FocusFlow/Resources
+    dependencies:
+      - package: TivraCore
+        product: TivraCore
     settings:
       base:
         INFOPLIST_FILE: FocusFlow/Resources/Info.plist
